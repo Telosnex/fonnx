@@ -7,10 +7,28 @@ import 'package:fonnx/onnx/ort_ffi_bindings.dart' hide calloc, free, malloc;
 import 'package:fonnx/src/ort_session_graph.dart';
 import 'package:path/path.dart' as p;
 
+import '../cohere_transcribe.dart';
 import 'cohere_transcribe_engine.dart';
 
 const _kSelfPrefix = 'cache.self_attention_cache.';
 const _kCrossPrefix = 'cache.cross_attention_cache.';
+
+/// The graphs and their weights, in the order encoder, cache_init, decoder.
+const _kGraphFiles = [
+  _GraphFile(CohereTranscribeFile.encoder, CohereTranscribeFile.encoderData),
+  _GraphFile(
+    CohereTranscribeFile.cacheInit,
+    CohereTranscribeFile.cacheInitData,
+  ),
+  _GraphFile(CohereTranscribeFile.decoder, CohereTranscribeFile.decoderData),
+];
+
+final class _GraphFile {
+  const _GraphFile(this.graph, this.data);
+
+  final CohereTranscribeFile graph;
+  final CohereTranscribeFile data;
+}
 
 /// Runs the encoder, cache initializer and decoder of a Cohere Transcribe
 /// bundle with ORT through FFI. Each `.onnx.data` file must sit beside its
@@ -24,16 +42,31 @@ final class NativeCohereTranscribeOnnxBackend
     this._io,
   );
 
-  /// Opens the graphs in [directory]. `model_io.json` gives the cache names
-  /// and shapes.
-  factory NativeCohereTranscribeOnnxBackend.open(String directory) {
+  /// Opens the graphs of [bundle]. Each graph's weights must be next to it,
+  /// with the name that the graph gives them. `model_io.json` gives the
+  /// cache names and shapes.
+  factory NativeCohereTranscribeOnnxBackend.open(
+    CohereTranscribeBundle bundle,
+  ) {
+    for (final file in _kGraphFiles) {
+      final expected = p.join(
+        p.dirname(bundle[file.graph]),
+        file.data.fileName(bundle.model),
+      );
+      if (p.normalize(bundle[file.data]) != p.normalize(expected)) {
+        throw ArgumentError(
+          'The weights of ${file.graph.name} must be at $expected, '
+          'not ${bundle[file.data]}',
+        );
+      }
+    }
     final io = _ModelIo.parse(
-      File(p.join(directory, 'model_io.json')).readAsStringSync(),
+      File(bundle[CohereTranscribeFile.modelIo]).readAsStringSync(),
     );
     final graphs = <OrtSessionGraph>[];
     try {
-      for (final name in const ['encoder', 'cache_init', 'decoder']) {
-        graphs.add(OrtSessionGraph(p.join(directory, name, 'model.onnx')));
+      for (final file in _kGraphFiles) {
+        graphs.add(OrtSessionGraph(bundle[file.graph]));
       }
     } catch (_) {
       for (final graph in graphs) {

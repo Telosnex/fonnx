@@ -83,18 +83,11 @@ void main() {
   });
 
   test('Cohere Transcribe nano', () async {
-    final manifest = await _fetch(
-      'web_models/cohereTranscribe/nano/manifest.json'.toJS,
-    ).toDart;
-    if (!manifest.ok) {
-      markTestSkipped(
-        'Run tool/cohere_transcribe/unpack.dart into '
-        'example/assets/models/cohereTranscribe/nano',
-      );
-      return;
-    }
     final nano = CohereTranscribe.load(
-      const CohereTranscribeBundle('web_models/cohereTranscribe/nano'),
+      CohereTranscribeBundle.inDirectory(
+        CohereTranscribeModel.nano,
+        'web_models/cohereTranscribe',
+      ),
     );
     expect(
       await nano.doInference(

@@ -7,6 +7,66 @@ import 'package:kiln/runtime.dart';
 
 /// Runtime files of this package, by file name.
 const prebuiltRuntimeFiles = <String, RuntimeFile>{
+  'cohere_transcribe_2_nano_cache_init.onnx': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_cache_init.onnx',
+    sha256: '4bef505419ea5efb9abe6421dd1a74b1174670195ada7f17586517cfcc750d15',
+    bytes: 13826,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_cache_init.onnx',
+  ),
+  'cohere_transcribe_2_nano_cache_init.onnx.data': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_cache_init.onnx.data',
+    sha256: 'd9b3bc0ec71c2166733d0c6bf0bd11cdbf305ea2d50c0f1c997e2ae6b8d1a438',
+    bytes: 5734400,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_cache_init.onnx.data',
+  ),
+  'cohere_transcribe_2_nano_decoder.onnx': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_decoder.onnx',
+    sha256: '45d4c95f4d5428e1a3ef41c23cf0715d893bbf4a018d9d1c0f93efb0f3f7b74d',
+    bytes: 83947,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_decoder.onnx',
+  ),
+  'cohere_transcribe_2_nano_decoder.onnx.data': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_decoder.onnx.data',
+    sha256: 'd920308c540eda9bbd5b704ceb0abfc4bc89c8621c86903418baf24c3a786369',
+    bytes: 103862272,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_decoder.onnx.data',
+  ),
+  'cohere_transcribe_2_nano_encoder.onnx': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_encoder.onnx',
+    sha256: '28e120e21f72fe17dac5656b4d7a3253701fbe44b2e1d286a7795fd1131e4fd7',
+    bytes: 550391,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_encoder.onnx',
+  ),
+  'cohere_transcribe_2_nano_encoder.onnx.data': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_encoder.onnx.data',
+    sha256: '8447360f0ff3d0996b83f4864ff0e4a01649c5e06225a7fa4a8b222d72f22870',
+    bytes: 369399808,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_encoder.onnx.data',
+  ),
+  'cohere_transcribe_2_nano_frontend.f32': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_frontend.f32',
+    sha256: '9146ac7cbdcc9daa9d28e4ef7ee9959b44a6990a30e8af2698ead4ab49176f9f',
+    bytes: 133184,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_frontend.f32',
+  ),
+  'cohere_transcribe_2_nano_manifest.json': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_manifest.json',
+    sha256: 'e8314b104d690841a4a8eb40c912ed470ed2327f03e016c551d880d89daa7b46',
+    bytes: 16733,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_manifest.json',
+  ),
+  'cohere_transcribe_2_nano_model_io.json': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_model_io.json',
+    sha256: '9394aca18a4cc520fc36f7feb8c3a27c352b9f7c7851c529d1eab0626b8486a4',
+    bytes: 8117,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_model_io.json',
+  ),
+  'cohere_transcribe_2_nano_tokenizer.json': RuntimeFile(
+    name: 'cohere_transcribe_2_nano_tokenizer.json',
+    sha256: 'e1d0e811976d86979b8d4320d26b52c626b45588b1d9bb39846613bdb054fee5',
+    bytes: 1816684,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_tokenizer.json',
+  ),
   'decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx': RuntimeFile(
     name: 'decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx',
     sha256: 'e40ff43297abe815e8898494c17e71bba2152d9d40fa3eb803f75d0f7533329a',

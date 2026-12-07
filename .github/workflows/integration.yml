@@ -56,6 +56,7 @@ jobs:
         run: |
           dart test -x perf --concurrency=1 -r expanded \
             test/deterministic_operation_corpus_test.dart \
+            test/models/cohere_transcribe_test.dart \
             test/models/futo_swipe_api_test.dart \
             test/models/futo_swipe_converter_test.dart \
             test/models/futo_swipe_core_test.dart \

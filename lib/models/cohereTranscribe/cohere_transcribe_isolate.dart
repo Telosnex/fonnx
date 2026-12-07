@@ -4,7 +4,6 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:fonnx/dylib_path_overrides.dart';
-import 'package:path/path.dart' as p;
 
 import 'cohere_transcribe.dart';
 import 'src/cohere_transcribe_engine.dart';
@@ -15,12 +14,15 @@ import 'src/cohere_transcribe_ort_backend.dart';
 CohereTranscribeEngine loadCohereTranscribeEngine(
   CohereTranscribeBundle bundle,
 ) {
-  final directory = bundle.directory;
+  String text(CohereTranscribeFile file) =>
+      File(bundle[file]).readAsStringSync();
   return CohereTranscribeEngine.parse(
-    NativeCohereTranscribeOnnxBackend.open(directory),
-    manifestJson: File(p.join(directory, 'manifest.json')).readAsStringSync(),
-    tokenizerJson: File(p.join(directory, 'tokenizer.json')).readAsStringSync(),
-    frontendBytes: File(p.join(directory, 'frontend.f32')).readAsBytesSync(),
+    NativeCohereTranscribeOnnxBackend.open(bundle),
+    manifestJson: text(CohereTranscribeFile.manifest),
+    tokenizerJson: text(CohereTranscribeFile.tokenizer),
+    frontendBytes: File(
+      bundle[CohereTranscribeFile.frontend],
+    ).readAsBytesSync(),
   );
 }
 
@@ -51,7 +53,7 @@ final class CohereTranscribeIsolateManager {
       }
       _sendPort = first;
       await _request<void>(
-        _InitializeMessage(bundle.directory, fonnxOrtDylibPathOverride),
+        _InitializeMessage(bundle, fonnxOrtDylibPathOverride),
       );
       completer.complete();
     } catch (error, stackTrace) {
@@ -122,9 +124,7 @@ void _entryPoint(SendPort handshake) {
           if (command.ortDylibOverride != null) {
             fonnxOrtDylibPathOverride = command.ortDylibOverride;
           }
-          engine = loadCohereTranscribeEngine(
-            CohereTranscribeBundle(command.directory),
-          );
+          engine = loadCohereTranscribeEngine(command.bundle);
           rawEnvelope.reply.send(null);
         case _TranscribeMessage():
           final samples = command.samples.materialize().asFloat32List();
@@ -157,9 +157,9 @@ sealed class _Command {
 }
 
 final class _InitializeMessage extends _Command {
-  const _InitializeMessage(this.directory, this.ortDylibOverride);
+  const _InitializeMessage(this.bundle, this.ortDylibOverride);
 
-  final String directory;
+  final CohereTranscribeBundle bundle;
   final String? ortDylibOverride;
 }
 

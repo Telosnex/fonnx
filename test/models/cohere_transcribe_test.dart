@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,7 +9,9 @@ import 'package:fonnx/models/cohereTranscribe/src/cohere_transcribe_features.dar
 import 'package:fonnx/models/cohereTranscribe/src/cohere_transcribe_tokenizer.dart';
 import 'package:test/test.dart';
 
-const _kNano = 'example/assets/models/cohereTranscribe/nano';
+import '../../tool/cohere_transcribe/onnx_external_data.dart';
+
+const _kDirectory = 'example/assets/models/cohereTranscribe';
 const _kRain = 'test/data/audio_sample_ac1_ar16000.pcm';
 const _kWoodchuck = 'test/data/woodchuck_ac1_ar16000.pcm';
 const _kBeijing = 'test/data/what_time_is_it_in_beijing_ac1_ar16000.pcm';
@@ -36,15 +39,15 @@ const _kObamaReference =
     'goodness, the resilience, and the hope of the American.';
 
 void main() {
-  final hasNano = File('$_kNano/encoder/model.onnx.data').existsSync();
-  final skipNano = hasNano
-      ? false
-      : 'Run tool/cohere_transcribe/unpack.dart into $_kNano';
+  final bundle = CohereTranscribeBundle.inDirectory(
+    CohereTranscribeModel.nano,
+    _kDirectory,
+  );
 
   group('tokenizer', () {
     test('skips special tokens, joins pieces and byte fallback', () {
       final tokenizer = CohereTranscribeTokenizer.parse(
-        File('$_kNano/tokenizer.json').readAsStringSync(),
+        File(bundle[CohereTranscribeFile.tokenizer]).readAsStringSync(),
       );
       final ids = <int>[];
       int id(String piece) {
@@ -62,7 +65,107 @@ void main() {
         ..add(id('<0xA9>'))
         ..add(id('<|endoftext|>'));
       expect(tokenizer.decode(ids), 'é');
-    }, skip: skipNano);
+    });
+  });
+
+  group('bundle', () {
+    test('inDirectory names every file', () {
+      expect(bundle.paths.values.map((path) => path.split('/').last), [
+        'cohere_transcribe_2_nano_encoder.onnx',
+        'cohere_transcribe_2_nano_encoder.onnx.data',
+        'cohere_transcribe_2_nano_cache_init.onnx',
+        'cohere_transcribe_2_nano_cache_init.onnx.data',
+        'cohere_transcribe_2_nano_decoder.onnx',
+        'cohere_transcribe_2_nano_decoder.onnx.data',
+        'cohere_transcribe_2_nano_manifest.json',
+        'cohere_transcribe_2_nano_model_io.json',
+        'cohere_transcribe_2_nano_tokenizer.json',
+        'cohere_transcribe_2_nano_frontend.f32',
+      ]);
+      expect(CohereTranscribeModel.nano.fileNames, hasLength(10));
+    });
+
+    test('needs every file', () {
+      expect(
+        () => CohereTranscribeBundle.files(CohereTranscribeModel.nano, {
+          CohereTranscribeFile.encoder: 'a.onnx',
+        }),
+        throwsArgumentError,
+      );
+    });
+
+    test('native needs the weights next to their graph', () async {
+      final moved = CohereTranscribeBundle.files(CohereTranscribeModel.nano, {
+        ...bundle.paths,
+        CohereTranscribeFile.decoderData: '/elsewhere/decoder.onnx.data',
+      });
+      final native = CohereTranscribeNative(moved);
+      await expectLater(
+        native.doInference(Uint8List(3200)),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => '${e.message}',
+            'message',
+            contains('cohere_transcribe_2_nano_decoder.onnx.data'),
+          ),
+        ),
+      );
+      await native.close();
+    });
+
+    test('each graph names its weights file', () {
+      for (final graph in ['encoder', 'cache_init', 'decoder']) {
+        final model = File(
+          '$_kDirectory/cohere_transcribe_2_nano_$graph.onnx',
+        ).readAsBytesSync();
+        // Renaming to the same name changes no byte and counts the tensors.
+        final same = renameExternalData(
+          model,
+          from: 'cohere_transcribe_2_nano_$graph.onnx.data',
+          to: 'cohere_transcribe_2_nano_$graph.onnx.data',
+        );
+        expect(same.bytes, model);
+        expect(same.tensors, greaterThan(0));
+      }
+    });
+  });
+
+  group('renameExternalData', () {
+    // A ModelProto with a graph (7) with one initializer (5): a TensorProto
+    // with a name (8) and external_data (13) entries location and offset.
+    Uint8List message(int field, List<int> body) =>
+        Uint8List.fromList([field << 3 | 2, body.length, ...body]);
+    List<int> text(int field, String value) =>
+        message(field, utf8.encode(value));
+    Uint8List model(String location) => message(
+      7,
+      message(5, [
+        ...text(8, 'w'),
+        ...message(13, [...text(1, 'location'), ...text(2, location)]),
+        ...message(13, [...text(1, 'offset'), ...text(2, '0')]),
+      ]),
+    ).sublist(0);
+
+    test('changes the location of each tensor', () {
+      final renamed = renameExternalData(
+        model('model.onnx.data'),
+        from: 'model.onnx.data',
+        to: 'a_longer_name.onnx.data',
+      );
+      expect(renamed.tensors, 1);
+      expect(renamed.bytes, model('a_longer_name.onnx.data'));
+    });
+
+    test('rejects a model whose tensors name another file', () {
+      expect(
+        () => renameExternalData(
+          model('other.data'),
+          from: 'model.onnx.data',
+          to: 'x.data',
+        ),
+        throwsFormatException,
+      );
+    });
   });
 
   group('chunks', () {
@@ -121,7 +224,7 @@ void main() {
   group('nano', () {
     late CohereTranscribe nano;
     setUpAll(() {
-      nano = CohereTranscribeNative(const CohereTranscribeBundle(_kNano));
+      nano = CohereTranscribeNative(bundle);
     });
     tearDownAll(() => nano.close());
 
@@ -203,5 +306,5 @@ void main() {
         throwsArgumentError,
       );
     });
-  }, skip: skipNano);
+  });
 }

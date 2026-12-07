@@ -12,6 +12,7 @@ import 'dart:io';
 /// The models of the web tests. The release workflow caches the .onnx files
 /// in example/assets/models; a change to this list changes its cache key.
 const _models = [
+  'cohereTranscribe',
   'futoSwipe',
   'keywordSpotter',
   'magika',

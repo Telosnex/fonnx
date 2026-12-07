@@ -203,6 +203,36 @@ On an M4 Max, a 72-token email takes 9 ms, and a full window 370 ms. The
 model needs about 200 MB after loading, and a full window about 600 MB more
 for the attention activations.
 
+### Speech-to-text with Cohere Transcribe
+
+`CohereTranscribe` runs [Cohere Transcribe 2.0 nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano)
+by Cohere Labs (456M parameters, Apache-2.0) on native platforms and web. It
+transcribes Arabic, Chinese, Dutch, English, French, German, Greek, Italian,
+Japanese, Korean, Polish, Portuguese, Spanish and Vietnamese, or detects the
+language. The `verbatim` mode keeps fillers and false starts; `clean` removes
+them.
+
+```dart
+final transcriber = CohereTranscribe.load(
+  CohereTranscribeBundle.inDirectory(
+    CohereTranscribeModel.nano,
+    modelDirectory,
+  ),
+);
+final text = await transcriber.doInference(pcm16kMono, language: 'en');
+```
+
+The files are whisperian's ONNX export with 4-bit MatMul weights: three graphs,
+each with a `.onnx.data` weights file, and four small files, 482 MB in all.
+All 10 are runtime downloads (`CohereTranscribeModel.nano.fileNames`). On
+native platforms each weights file must be next to its graph. On Cohere's 56
+FLEURS test transcripts, 41 were the same as the full-precision model and 1.7%
+of words differed.
+
+Audio over 35 s is cut at quiet points, as Transformers' reference does. On an
+M4 Max, 45 s of speech takes about 1 s. On web, a cross-origin isolated page
+lets ORT use threads: with 4 threads, about 5 s; without threads, about 20 s.
+
 # Integrating FONNX
 
 ## Open-vocabulary keyword spotting
@@ -293,7 +323,7 @@ and the example Xcode project shows the required phase ordering.
 
 The model files are on Hugging Face in
 [`telosnex/fonnx`](https://huggingface.co/telosnex/fonnx), not in Git. The
-generated `prebuiltRuntimeFiles` catalog pins the 62 model files: each URL
+generated `prebuiltRuntimeFiles` catalog pins the 72 model files: each URL
 names a Hugging Face commit, and the catalog has each file's size and SHA-256.
 Apps download a model after install:
 
@@ -316,7 +346,7 @@ The tests and the example app read the models in `example/assets/models`.
 To download them there, run:
 
 ```bash
-dart run tool/fetch_hf_models.dart            # all models, 1.8 GB
+dart run tool/fetch_hf_models.dart            # all models, 2.3 GB
 dart run tool/fetch_hf_models.dart whisper    # one directory
 ```
 

@@ -1,10 +1,18 @@
-/// Restores a Cohere Transcribe ONNX bundle from its Hugging Face layout:
-/// `byte-shuffle-gzip-v1` weights become `.onnx.data` files, and every file
-/// is checked against the SHA-256 in `manifest.json`.
+/// Makes the fonnx files of a Cohere Transcribe ONNX bundle from its
+/// Hugging Face download (`*-onnx` repositories with a FORMAT.md):
+///
+/// - `byte-shuffle-gzip-v1` weights are restored, and every file is checked
+///   against the SHA-256 in the download's `manifest.json`.
+/// - The files get flat names that start with `--prefix`, as the
+///   `telosnex/fonnx` repository on Hugging Face needs (ADR 001 D4). Each
+///   graph's weights file is `<graph file>.data`. The graphs name their
+///   weights file, so the tool changes that name in each graph. The weights
+///   are unchanged.
 ///
 /// ```sh
 /// dart run tool/cohere_transcribe/unpack.dart \
-///   --source <download> --output example/assets/models/cohereTranscribe/nano
+///   --source <download> --prefix cohere_transcribe_2_nano \
+///   --output example/assets/models/cohereTranscribe
 /// ```
 ///
 /// The format is in the bundle's FORMAT.md. This replaces its `unpack.py`.
@@ -19,12 +27,20 @@ import 'package:args/args.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
+import 'onnx_external_data.dart';
+
 const _kBlockBytes = 1024 * 1024;
+const _kGraphs = ['encoder', 'cache_init', 'decoder'];
 
 Future<void> main(List<String> arguments) async {
   final parser = ArgParser()
     ..addOption('source', mandatory: true, help: 'The downloaded bundle.')
-    ..addOption('output', mandatory: true, help: 'A new or empty directory.');
+    ..addOption(
+      'prefix',
+      mandatory: true,
+      help: 'The start of each file name, e.g. cohere_transcribe_2_nano.',
+    )
+    ..addOption('output', mandatory: true, help: 'The output directory.');
   final ArgResults args;
   try {
     args = parser.parse(arguments);
@@ -34,9 +50,10 @@ Future<void> main(List<String> arguments) async {
   }
   final source = Directory(args.option('source')!);
   final output = Directory(args.option('output')!);
-  if (output.existsSync() && output.listSync().isNotEmpty) {
-    stderr.writeln('${output.path} is not empty');
-    exit(73);
+  final prefix = args.option('prefix')!;
+  if (!RegExp(r'^[a-z0-9_]+$').hasMatch(prefix)) {
+    stderr.writeln('--prefix: use a-z, 0-9 and _');
+    exit(64);
   }
   final manifestFile = File(p.join(source.path, 'manifest.json'));
   final manifest =
@@ -46,44 +63,88 @@ Future<void> main(List<String> arguments) async {
     stderr.writeln('Unsupported manifest');
     exit(65);
   }
-  final files = manifest['files'] as Map<String, dynamic>;
-  for (final MapEntry(:key, :value) in files.entries) {
-    final entry = value as Map<String, dynamic>;
-    final asset = entry['asset'] as String;
-    _checkRelative(key);
-    _checkRelative(asset);
-    final from = File(p.join(source.path, asset));
-    final to = File(p.join(output.path, key));
-    await to.parent.create(recursive: true);
-    final digest = switch (entry['encoding']) {
-      'raw' => await _copy(from, to),
-      'byte-shuffle-gzip-v1' => await _unshuffle(
-        from,
-        to,
-        entry['bytes'] as int,
-      ),
-      final other => throw FormatException('Unsupported encoding $other'),
-    };
-    final length = await to.length();
-    if (length != entry['bytes'] || digest != entry['sha256']) {
-      await to.delete();
-      stderr.writeln('Checksum mismatch: $key');
-      exit(65);
+
+  // The fonnx name of each file of the download.
+  final names = <String, String>{
+    for (final graph in _kGraphs) ...{
+      '$graph/model.onnx': '${prefix}_$graph.onnx',
+      '$graph/model.onnx.data': '${prefix}_$graph.onnx.data',
+    },
+    'frontend.f32': '${prefix}_frontend.f32',
+    'tokenizer.json': '${prefix}_tokenizer.json',
+    'model_io.json': '${prefix}_model_io.json',
+  };
+  await output.create(recursive: true);
+  final staging = await output.createTemp('.unpack_');
+  try {
+    final files = manifest['files'] as Map<String, dynamic>;
+    for (final MapEntry(:key, :value) in files.entries) {
+      final entry = value as Map<String, dynamic>;
+      final name = names[key];
+      if (name == null) throw FormatException('Unknown bundle file $key');
+      final asset = entry['asset'] as String;
+      _checkRelative(asset);
+      final from = File(p.join(source.path, asset));
+      final to = File(p.join(staging.path, name));
+      final digest = switch (entry['encoding']) {
+        'raw' => await _copy(from, to),
+        'byte-shuffle-gzip-v1' => await _unshuffle(
+          from,
+          to,
+          entry['bytes'] as int,
+        ),
+        final other => throw FormatException('Unsupported encoding $other'),
+      };
+      if (await to.length() != entry['bytes'] || digest != entry['sha256']) {
+        throw FormatException('Checksum mismatch: $key');
+      }
+      stdout.writeln('Verified $key');
     }
-    entry
-      ..['asset'] = key
-      ..['encoding'] = 'raw'
-      ..['asset_bytes'] = entry['bytes']
-      ..['asset_sha256'] = entry['sha256'];
-    stdout.writeln('Verified $key');
+    for (final name in const ['tokenizer.json', 'model_io.json']) {
+      if (files.containsKey(name)) continue;
+      await File(
+        p.join(source.path, name),
+      ).copy(p.join(staging.path, names[name]!));
+    }
+
+    for (final graph in _kGraphs) {
+      final file = File(p.join(staging.path, '${prefix}_$graph.onnx'));
+      final rewritten = renameExternalData(
+        await file.readAsBytes(),
+        from: 'model.onnx.data',
+        to: '${prefix}_$graph.onnx.data',
+      );
+      await file.writeAsBytes(rewritten.bytes);
+      stdout.writeln(
+        'Renamed the weights file of $graph in ${rewritten.tensors} tensors',
+      );
+    }
+
+    // The manifest without the Hugging Face storage of the files.
+    manifest
+      ..remove('files')
+      ..remove('storage_block_bytes');
+    await File(p.join(staging.path, '${prefix}_manifest.json')).writeAsString(
+      '${const JsonEncoder.withIndent('  ').convert(manifest)}\n',
+    );
+
+    for (final entity in staging.listSync()) {
+      final target = p.join(output.path, p.basename(entity.path));
+      if (File(target).existsSync()) File(target).deleteSync();
+      entity.renameSync(target);
+    }
+  } finally {
+    await staging.delete(recursive: true);
   }
-  for (final name in const ['tokenizer.json', 'model_io.json']) {
-    final from = File(p.join(source.path, name));
-    if (from.existsSync()) await from.copy(p.join(output.path, name));
+  for (final entity
+      in output.listSync()..sort((a, b) => a.path.compareTo(b.path))) {
+    if (entity is File && p.basename(entity.path).startsWith(prefix)) {
+      final digest = await sha256.bind(entity.openRead()).first;
+      stdout.writeln(
+        '${p.basename(entity.path)} ${entity.lengthSync()} $digest',
+      );
+    }
   }
-  await File(
-    p.join(output.path, 'manifest.json'),
-  ).writeAsString('${const JsonEncoder.withIndent('  ').convert(manifest)}\n');
 }
 
 void _checkRelative(String path) {

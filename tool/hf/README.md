@@ -20,6 +20,7 @@ Each file has the license of its source model.
 
 | File | Source | License |
 |---|---|---|
+| `cohere_transcribe_2_nano_*` (10 files) | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) at `1ea4724e9732ff393f54a14063c70fe1641fd6a6`, 4-bit ONNX export of [whisperian/cohere-transcribe-2.0-nano-onnx](https://huggingface.co/whisperian/cohere-transcribe-2.0-nano-onnx) at `d3beeb71aba1920e59e2e3b83ecae8a5501c42bf`, renamed by fonnx | Apache-2.0 |
 | `decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx`, `encoder-…`, `joiner-…` | [sherpa-onnx keyword spotter](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models), GigaSpeech Zipformer 3M | Apache-2.0 |
 | `fastconformer_ctc_multilingual_int8.onnx` | [NVIDIA stt_multilingual_fastconformer_hybrid_large_pc](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/stt_multilingual_fastconformer_hybrid_large_pc), CTC branch, int8 export of [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) | CC-BY-4.0 |
 | `futo_swipe_*.onnx` | Derived from FUTO Swipe (see below) | FUTO Model Weights License 1.0 |
@@ -61,6 +62,12 @@ The Kokoro files are from Kokoro-82M by hexgrad, used under Apache-2.0.
 fonnx split the onnx-community export into a prosody model and a decoder
 model; the weights are unchanged. The misaki dictionaries, the fallback
 model and the spaCy data are used under their licenses above.
+
+The Cohere Transcribe files are Cohere Transcribe 2.0 nano by Cohere Labs,
+used under Apache-2.0, as exported by whisperian: three ONNX graphs with
+4-bit MatMul weights, the frontend tables, the prompts and the tokenizer.
+fonnx restored the packed weights unchanged, gave the files flat names, and
+changed the name of the weights file in each graph to match.
 
 The Wolf Defender files are Wolf Defender Edge by Patronus, used under
 Apache-2.0. The ONNX files are unchanged. fonnx converted the tokenizer to a

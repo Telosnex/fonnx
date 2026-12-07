@@ -11,7 +11,25 @@ CohereTranscribe getCohereTranscribe(CohereTranscribeBundle bundle) =>
     CohereTranscribeWeb(bundle);
 
 @JS('window.fonnxCohereTranscribeLoad')
-external JSPromise<JSAny?> _loadJs(JSString engineId, JSString directory);
+external JSPromise<JSAny?> _loadJs(JSString engineId, _LoadRequest request);
+
+extension type _LoadRequest._(JSObject _) implements JSObject {
+  external factory _LoadRequest({
+    JSString modelIoUrl,
+    JSArray<_GraphRequest> graphs,
+  });
+}
+
+/// A graph's URL, its weights' URL, and the name that the graph gives its
+/// weights.
+extension type _GraphRequest._(JSObject _) implements JSObject {
+  external factory _GraphRequest({
+    JSString name,
+    JSString modelUrl,
+    JSString dataUrl,
+    JSString dataPath,
+  });
+}
 
 @JS('window.fonnxCohereTranscribeEncode')
 external JSPromise<JSAny?> _encodeJs(
@@ -67,19 +85,18 @@ class CohereTranscribeWeb implements CohereTranscribe {
   }
 
   Future<CohereTranscribeEngine> _load() async {
-    final directory = bundle.directory;
     final [manifest, tokenizer] = await Future.wait([
-      _text('$directory/manifest.json'),
-      _text('$directory/tokenizer.json'),
+      _text(bundle[CohereTranscribeFile.manifest]),
+      _text(bundle[CohereTranscribeFile.tokenizer]),
     ]);
-    final frontend = await _bytes('$directory/frontend.f32');
+    final frontend = await _bytes(bundle[CohereTranscribeFile.frontend]);
     final engine = CohereTranscribeEngine.parse(
       _backend,
       manifestJson: manifest,
       tokenizerJson: tokenizer,
       frontendBytes: frontend,
     );
-    await _backend.load(directory);
+    await _backend.load(bundle);
     return engine;
   }
 
@@ -122,9 +139,42 @@ final class WebCohereTranscribeOnnxBackend
   static var _nextId = 0;
   final String _engineId;
 
-  Future<void> load(String directory) async {
+  Future<void> load(CohereTranscribeBundle bundle) async {
+    _GraphRequest graph(
+      String name,
+      CohereTranscribeFile model,
+      CohereTranscribeFile data,
+    ) => _GraphRequest(
+      name: name.toJS,
+      modelUrl: bundle[model].toJS,
+      dataUrl: bundle[data].toJS,
+      dataPath: data.fileName(bundle.model).toJS,
+    );
+
     await loadFonnxWebModule('cohere_transcribe_init.js');
-    await _loadJs(_engineId.toJS, directory.toJS).toDart;
+    await _loadJs(
+      _engineId.toJS,
+      _LoadRequest(
+        modelIoUrl: bundle[CohereTranscribeFile.modelIo].toJS,
+        graphs: [
+          graph(
+            'encoder',
+            CohereTranscribeFile.encoder,
+            CohereTranscribeFile.encoderData,
+          ),
+          graph(
+            'cache_init',
+            CohereTranscribeFile.cacheInit,
+            CohereTranscribeFile.cacheInitData,
+          ),
+          graph(
+            'decoder',
+            CohereTranscribeFile.decoder,
+            CohereTranscribeFile.decoderData,
+          ),
+        ].toJS,
+      ),
+    ).toDart;
   }
 
   @override
