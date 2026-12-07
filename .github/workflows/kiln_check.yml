@@ -16,4 +16,4 @@ permissions:
 
 jobs:
   kiln-check:
-    uses: Telosnex/telosnex_ci_tools/.github/workflows/kiln_check.yml@c3a786b32e7080770fad75d56fb6a0c43755ed1f # v0.5.27
+    uses: Telosnex/telosnex_ci_tools/.github/workflows/kiln_check.yml@7567697c56a14f65bde9ac672d508472ca9d2791 # v0.5.28
