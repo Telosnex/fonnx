@@ -1,3 +1,16 @@
+## Unreleased
+
+- Add `CohereTranscribe`: speech-to-text with Cohere Transcribe 2.0
+  (Apache-2.0), 14 languages or `auto`, in `verbatim` or `clean` mode, on
+  native and web. The 2.0 nano ONNX export (285 MB download, 482 MB
+  restored) transcribes 45 s in about 1 s on an M-series Mac. Audio over
+  35 s is cut at quiet points as in Transformers' reference; on its 45 s
+  test recording the transcript is the same word for word. The features,
+  chunking, greedy decoding and tokenizer are in shared Dart.
+  `tool/cohere_transcribe/unpack.dart` restores a Hugging Face bundle
+  (`byte-shuffle-gzip-v1`) and checks every file's SHA-256. The model is not
+  yet in `fetch_hf_models.dart`; its tests skip without it.
+
 ## 1.2.1
 
 - Linux, macOS and Windows download ONNX Runtime 1.31.1 from a Telosnex/fonnx

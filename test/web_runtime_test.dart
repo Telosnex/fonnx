@@ -82,6 +82,38 @@ void main() {
     expect(transcript, contains('como'));
   });
 
+  test('Cohere Transcribe nano', () async {
+    final manifest = await _fetch(
+      'web_models/cohereTranscribe/nano/manifest.json'.toJS,
+    ).toDart;
+    if (!manifest.ok) {
+      markTestSkipped(
+        'Run tool/cohere_transcribe/unpack.dart into '
+        'example/assets/models/cohereTranscribe/nano',
+      );
+      return;
+    }
+    final nano = CohereTranscribe.load(
+      const CohereTranscribeBundle('web_models/cohereTranscribe/nano'),
+    );
+    expect(
+      await nano.doInference(
+        await _bytes('data/audio_sample_ac1_ar16000.pcm'),
+        language: 'en',
+      ),
+      'The rain in Spain falls mainly on the plain.',
+    );
+    // 45 s in two chunks: the same transcript as native and Transformers.
+    final obama = await nano.doInference(
+      await _bytes('data/obama_first_45_secs_ac1_ar16000.pcm'),
+      language: 'en',
+      mode: CohereTranscribeMode.verbatim,
+    );
+    expect(obama, startsWith('This week, I traveled to Chicago'));
+    expect(obama, contains('and kept me going. Every day I learned from you.'));
+    expect(obama, endsWith('the resilience, and the hope of the American.'));
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   test('SenseVoice', () async {
     final senseVoice = SenseVoice.load(
       SenseVoiceBundle.inDirectory('web_models/senseVoice'),

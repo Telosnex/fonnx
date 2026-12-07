@@ -28,3 +28,6 @@ example/assets/models/wolfDefender/*.bin
 # Kokoro generated artifacts (tool/kokoro/prepare_bundle.dart)
 example/assets/models/kokoro/
 /corpus/
+
+# Cohere Transcribe bundles: tool/cohere_transcribe/unpack.dart
+example/assets/models/cohereTranscribe/*/

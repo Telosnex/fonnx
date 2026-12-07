@@ -7,6 +7,7 @@
 library;
 
 export 'extensions/vector.dart';
+export 'models/cohereTranscribe/cohere_transcribe.dart';
 export 'models/futo_swipe/futo_swipe.dart';
 export 'models/keyword_spotter/keyword_spotter.dart';
 export 'models/kokoro/kokoro.dart';
