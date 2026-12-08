@@ -24,12 +24,22 @@ const kCohereTranscribeLanguages = [
 enum CohereTranscribeModel {
   /// Cohere Transcribe 2.0 nano (456M parameters), the ONNX export with
   /// 4-bit MatMul weights: 482 MB.
-  nano('cohere_transcribe_2_nano');
+  nano('cohere_transcribe_2_nano'),
 
-  const CohereTranscribeModel(this.filePrefix);
+  /// Cohere Transcribe 2.0 (2B parameters), the ONNX export with 8-bit
+  /// MatMul weights in the encoder and a float32 decoder: 3.46 GB. Native
+  /// platforms only: see [runsOnWeb].
+  large('cohere_transcribe_2_large', runsOnWeb: false);
+
+  const CohereTranscribeModel(this.filePrefix, {this.runsOnWeb = true});
 
   /// The start of the name of each file of the model.
   final String filePrefix;
+
+  /// Whether the model runs on web. The encoder weights of [large] are a
+  /// 2.9 GB file, which Chrome does not fetch, and its weights are near the
+  /// 4 GB memory limit of ORT web.
+  final bool runsOnWeb;
 
   /// The names of the files of the model: the runtime file names of
   /// `package:fonnx/runtime_models.dart`.
@@ -135,6 +145,9 @@ abstract class CohereTranscribe {
   /// Returns the one instance for the model of [bundle]. It loads the model
   /// on first use. Each [CohereTranscribeModel] can be loaded once, from one
   /// bundle.
+  ///
+  /// On web, throws [UnsupportedError] for a model that does not
+  /// [CohereTranscribeModel.runsOnWeb].
   static CohereTranscribe load(CohereTranscribeBundle bundle) {
     final current = _instances[bundle.model];
     if (current != null && current.bundle != bundle) {

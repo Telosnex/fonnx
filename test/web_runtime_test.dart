@@ -82,6 +82,18 @@ void main() {
     expect(transcript, contains('como'));
   });
 
+  test('Cohere Transcribe large is native only', () {
+    expect(
+      () => CohereTranscribe.load(
+        CohereTranscribeBundle.inDirectory(
+          CohereTranscribeModel.large,
+          'web_models/cohereTranscribe',
+        ),
+      ),
+      throwsUnsupportedError,
+    );
+  });
+
   test('Cohere Transcribe nano', () async {
     final nano = CohereTranscribe.load(
       CohereTranscribeBundle.inDirectory(

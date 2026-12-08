@@ -205,8 +205,11 @@ for the attention activations.
 
 ### Speech-to-text with Cohere Transcribe
 
-`CohereTranscribe` runs [Cohere Transcribe 2.0 nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano)
-by Cohere Labs (456M parameters, Apache-2.0) on native platforms and web. It
+`CohereTranscribe` runs Cohere Transcribe 2.0 by Cohere Labs (Apache-2.0):
+[nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) (456M
+parameters) on native platforms and web, and
+[large](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) (2B
+parameters) on native platforms. It
 transcribes Arabic, Chinese, Dutch, English, French, German, Greek, Italian,
 Japanese, Korean, Polish, Portuguese, Spanish and Vietnamese, or detects the
 language. The `verbatim` mode keeps fillers and false starts; `clean` removes
@@ -229,9 +232,17 @@ native platforms each weights file must be next to its graph. On Cohere's 56
 FLEURS test transcripts, 41 were the same as the full-precision model and 1.7%
 of words differed.
 
+`CohereTranscribeModel.large` is whisperian's export with 8-bit MatMul weights
+in the encoder and a float32 decoder, 3.46 GB. On Cohere's 56 FLEURS test
+transcripts, 54 were the same as the full-precision model. Cohere's FLEURS
+word error rate over the 14 languages is 2.99 for large and 4.51 for nano. Its
+encoder weights are one 2.9 GB file: browsers do not fetch it, so large does
+not run on web (`CohereTranscribeModel.runsOnWeb`).
+
 Audio over 35 s is cut at quiet points, as Transformers' reference does. On an
-M4 Max, 45 s of speech takes about 1 s. On web, a cross-origin isolated page
-lets ORT use threads: with 4 threads, about 5 s; without threads, about 20 s.
+M4 Max, 45 s of speech takes about 1 s with nano and 3 s with large, which
+uses about 4.3 GB of memory. On web, a cross-origin isolated page lets ORT use
+threads: with 4 threads, nano takes about 5 s; without threads, about 20 s.
 
 # Integrating FONNX
 
@@ -323,7 +334,7 @@ and the example Xcode project shows the required phase ordering.
 
 The model files are on Hugging Face in
 [`telosnex/fonnx`](https://huggingface.co/telosnex/fonnx), not in Git. The
-generated `prebuiltRuntimeFiles` catalog pins the 72 model files: each URL
+generated `prebuiltRuntimeFiles` catalog pins the 82 model files: each URL
 names a Hugging Face commit, and the catalog has each file's size and SHA-256.
 Apps download a model after install:
 
@@ -346,7 +357,7 @@ The tests and the example app read the models in `example/assets/models`.
 To download them there, run:
 
 ```bash
-dart run tool/fetch_hf_models.dart            # all models, 2.3 GB
+dart run tool/fetch_hf_models.dart            # all models, 5.7 GB
 dart run tool/fetch_hf_models.dart whisper    # one directory
 ```
 

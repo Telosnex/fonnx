@@ -4,3 +4,8 @@ tags:
   #   dart test -t perf test/<file>
   #   dart run perf_tester:aot --dart test/<file>   # AOT
   perf:
+  # Cohere Transcribe large: 3.46 GB of files that CI does not download
+  # (tool/fetch_hf_models.dart --exclude). Run on demand:
+  #   dart run tool/fetch_hf_models.dart cohereTranscribe
+  #   dart test -t large_model test/models/cohere_transcribe_test.dart
+  large_model:

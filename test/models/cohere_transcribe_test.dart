@@ -10,6 +10,7 @@ import 'package:fonnx/models/cohereTranscribe/src/cohere_transcribe_tokenizer.da
 import 'package:test/test.dart';
 
 import '../../tool/cohere_transcribe/onnx_external_data.dart';
+import '../../tool/cohere_transcribe/onnx_model_io.dart';
 
 const _kDirectory = 'example/assets/models/cohereTranscribe';
 const _kRain = 'test/data/audio_sample_ac1_ar16000.pcm';
@@ -41,6 +42,10 @@ const _kObamaReference =
 void main() {
   final bundle = CohereTranscribeBundle.inDirectory(
     CohereTranscribeModel.nano,
+    _kDirectory,
+  );
+  final largeBundle = CohereTranscribeBundle.inDirectory(
+    CohereTranscribeModel.large,
     _kDirectory,
   );
 
@@ -83,6 +88,12 @@ void main() {
         'cohere_transcribe_2_nano_frontend.f32',
       ]);
       expect(CohereTranscribeModel.nano.fileNames, hasLength(10));
+      expect(
+        CohereTranscribeModel.large.fileNames,
+        everyElement(startsWith('cohere_transcribe_2_large_')),
+      );
+      expect(CohereTranscribeModel.nano.runsOnWeb, isTrue);
+      expect(CohereTranscribeModel.large.runsOnWeb, isFalse);
     });
 
     test('needs every file', () {
@@ -128,6 +139,19 @@ void main() {
         expect(same.tensors, greaterThan(0));
       }
     });
+  });
+
+  test('onnxModelIo reads what whisperian wrote in model_io.json', () {
+    final expected = File(
+      bundle[CohereTranscribeFile.modelIo],
+    ).readAsStringSync();
+    final io = jsonDecode(expected) as Map<String, dynamic>;
+    for (final graph in ['encoder', 'cache_init', 'decoder']) {
+      final model = File(
+        '$_kDirectory/cohere_transcribe_2_nano_$graph.onnx',
+      ).readAsBytesSync();
+      expect(jsonEncode(onnxModelIo(model)), jsonEncode(io[graph]));
+    }
   });
 
   group('renameExternalData', () {
@@ -305,6 +329,61 @@ void main() {
         nano.doInference(Uint8List(3200), language: 'xx'),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('large', tags: 'large_model', () {
+    late CohereTranscribe large;
+    setUpAll(() => large = CohereTranscribeNative(largeBundle));
+    tearDownAll(() => large.close());
+
+    Future<String> run(
+      String path, {
+      String language = 'auto',
+      CohereTranscribeMode mode = CohereTranscribeMode.clean,
+    }) async => large.doInference(
+      await File(path).readAsBytes(),
+      language: language,
+      mode: mode,
+    );
+
+    test('each graph names its weights file', () {
+      for (final graph in ['encoder', 'cache_init', 'decoder']) {
+        final name = 'cohere_transcribe_2_large_$graph.onnx';
+        final model = File('$_kDirectory/$name').readAsBytesSync();
+        final same = renameExternalData(
+          model,
+          from: '$name.data',
+          to: '$name.data',
+        );
+        expect(same.bytes, model);
+      }
+    });
+
+    test('rain in Spain', () async {
+      expect(
+        await run(_kRain, language: 'en'),
+        'The rain in Spain falls mainly on the plain.',
+      );
+    });
+
+    test('English then Spanish', () async {
+      expect(
+        await run(_kTalkOver),
+        'How are you doing? Estoy bien, gracias. No, really. Okay.',
+      );
+    });
+
+    test('45 s in two chunks', () async {
+      // The reference is nano's; large differs only in commas and the end.
+      final text = await run(
+        _kObama,
+        language: 'en',
+        mode: CohereTranscribeMode.verbatim,
+      );
+      expect(text, startsWith('This week, I traveled to Chicago'));
+      expect(text, contains('kept me going. Every day, I learned from you.'));
+      expect(text, contains('the goodness, the resilience, and the hope'));
     });
   });
 }

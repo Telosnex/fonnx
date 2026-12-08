@@ -30,7 +30,7 @@ const _expectedSources = {
 };
 
 /// The number of entries of the models section on Hugging Face.
-const _expectedHfModels = 72;
+const _expectedHfModels = 82;
 
 const _expectedRuntimeConstraints = {
   'android': 'API 24',

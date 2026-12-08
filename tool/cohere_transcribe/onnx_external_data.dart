@@ -7,6 +7,8 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'onnx_wire.dart';
+
 /// The result of [renameExternalData].
 final class RenamedExternalData {
   const RenamedExternalData(this.bytes, this.tensors);
@@ -87,7 +89,7 @@ Uint8List _rewrite(Uint8List bytes, _Message type, _State state) {
   if (type == _Message.stringStringEntry) return _rewriteEntry(bytes, state);
   final children = _kChildren[type]!;
   final out = BytesBuilder(copy: false);
-  final reader = _Reader(bytes);
+  final reader = OnnxWireReader(bytes);
   var changed = false;
   while (!reader.done) {
     final start = reader.offset;
@@ -101,8 +103,8 @@ Uint8List _rewrite(Uint8List bytes, _Message type, _State state) {
       final rewritten = _rewrite(body, child, state);
       if (!identical(rewritten, body)) changed = true;
       out
-        ..add(_varint(tag))
-        ..add(_varint(rewritten.length))
+        ..add(onnxVarint(tag))
+        ..add(onnxVarint(rewritten.length))
         ..add(rewritten);
     } else {
       reader.skip(wire);
@@ -116,7 +118,7 @@ Uint8List _rewrite(Uint8List bytes, _Message type, _State state) {
 Uint8List _rewriteEntry(Uint8List bytes, _State state) {
   String? key;
   String? value;
-  final reader = _Reader(bytes);
+  final reader = OnnxWireReader(bytes);
   while (!reader.done) {
     final tag = reader.varint();
     if (tag & 7 != 2) {
@@ -139,68 +141,11 @@ Uint8List _rewriteEntry(Uint8List bytes, _State state) {
   final keyBytes = utf8.encode(key!);
   final valueBytes = utf8.encode(state.to);
   return (BytesBuilder(copy: false)
-        ..add(_varint(1 << 3 | 2))
-        ..add(_varint(keyBytes.length))
+        ..add(onnxVarint(1 << 3 | 2))
+        ..add(onnxVarint(keyBytes.length))
         ..add(keyBytes)
-        ..add(_varint(2 << 3 | 2))
-        ..add(_varint(valueBytes.length))
+        ..add(onnxVarint(2 << 3 | 2))
+        ..add(onnxVarint(valueBytes.length))
         ..add(valueBytes))
       .takeBytes();
-}
-
-Uint8List _varint(int value) {
-  final out = <int>[];
-  var v = value;
-  while (v >= 0x80) {
-    out.add((v & 0x7f) | 0x80);
-    v >>= 7;
-  }
-  out.add(v);
-  return Uint8List.fromList(out);
-}
-
-final class _Reader {
-  _Reader(this.bytes);
-
-  final Uint8List bytes;
-  var offset = 0;
-
-  bool get done => offset >= bytes.length;
-
-  int varint() {
-    var result = 0;
-    var shift = 0;
-    while (true) {
-      if (offset >= bytes.length) throw const FormatException('Truncated');
-      final byte = bytes[offset++];
-      result |= (byte & 0x7f) << shift;
-      if (byte < 0x80) return result;
-      shift += 7;
-      if (shift > 63) throw const FormatException('Bad varint');
-    }
-  }
-
-  Uint8List take(int length) {
-    if (length < 0 || offset + length > bytes.length) {
-      throw const FormatException('Truncated');
-    }
-    final view = Uint8List.sublistView(bytes, offset, offset + length);
-    offset += length;
-    return view;
-  }
-
-  void skip(int wire) {
-    switch (wire) {
-      case 0:
-        varint();
-      case 1:
-        take(8);
-      case 2:
-        take(varint());
-      case 5:
-        take(4);
-      default:
-        throw FormatException('Unsupported wire type $wire');
-    }
-  }
 }

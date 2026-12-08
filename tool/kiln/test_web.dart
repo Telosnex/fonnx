@@ -31,7 +31,14 @@ const _models = [
 Future<void> main() async {
   final root = Directory.fromUri(Platform.script.resolve('../..')).path;
   final dart = Platform.resolvedExecutable;
-  await _run(root, dart, ['run', 'tool/fetch_hf_models.dart', ..._models]);
+  await _run(root, dart, [
+    'run',
+    'tool/fetch_hf_models.dart',
+    // Native only, and 3.46 GB.
+    '--exclude',
+    'cohereTranscribe/cohere_transcribe_2_large',
+    ..._models,
+  ]);
   await _run(root, 'node', ['tool/test_web_runtime.mjs']);
   await _run(root, dart, [
     'test',

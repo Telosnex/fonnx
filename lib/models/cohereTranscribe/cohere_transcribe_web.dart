@@ -7,8 +7,14 @@ import 'package:fonnx/src/web_loader.dart';
 import 'cohere_transcribe.dart';
 import 'src/cohere_transcribe_engine.dart';
 
-CohereTranscribe getCohereTranscribe(CohereTranscribeBundle bundle) =>
-    CohereTranscribeWeb(bundle);
+CohereTranscribe getCohereTranscribe(CohereTranscribeBundle bundle) {
+  if (!bundle.model.runsOnWeb) {
+    throw UnsupportedError(
+      'Cohere Transcribe ${bundle.model.name} does not run on web',
+    );
+  }
+  return CohereTranscribeWeb(bundle);
+}
 
 @JS('window.fonnxCohereTranscribeLoad')
 external JSPromise<JSAny?> _loadJs(JSString engineId, _LoadRequest request);

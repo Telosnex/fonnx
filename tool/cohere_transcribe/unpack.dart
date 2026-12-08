@@ -1,8 +1,12 @@
 /// Makes the fonnx files of a Cohere Transcribe ONNX bundle from its
-/// Hugging Face download (`*-onnx` repositories with a FORMAT.md):
+/// Hugging Face download (whisperian's `cohere-transcribe-2.0*-onnx`
+/// repositories):
 ///
 /// - `byte-shuffle-gzip-v1` weights are restored, and every file is checked
-///   against the SHA-256 in the download's `manifest.json`.
+///   against the SHA-256 in the download's bundle manifest: `manifest.json`,
+///   or the `onnx_bundle` section of `config.json`.
+/// - If the download has no `model_io.json`, the tool writes it from the
+///   graphs.
 /// - The files get flat names that start with `--prefix`, as the
 ///   `telosnex/fonnx` repository on Hugging Face needs (ADR 001 D4). Each
 ///   graph's weights file is `<graph file>.data`. The graphs name their
@@ -15,7 +19,7 @@
 ///   --output example/assets/models/cohereTranscribe
 /// ```
 ///
-/// The format is in the bundle's FORMAT.md. This replaces its `unpack.py`.
+/// This replaces the download's `unpack.py`.
 library;
 
 import 'dart:async';
@@ -28,6 +32,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import 'onnx_external_data.dart';
+import 'onnx_model_io.dart';
 
 const _kBlockBytes = 1024 * 1024;
 const _kGraphs = ['encoder', 'cache_init', 'decoder'];
@@ -56,8 +61,13 @@ Future<void> main(List<String> arguments) async {
     exit(64);
   }
   final manifestFile = File(p.join(source.path, 'manifest.json'));
-  final manifest =
-      jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>;
+  final manifest = manifestFile.existsSync()
+      ? jsonDecode(await manifestFile.readAsString()) as Map<String, dynamic>
+      : (jsonDecode(
+                  await File(p.join(source.path, 'config.json')).readAsString(),
+                )
+                as Map<String, dynamic>)['onnx_bundle']
+            as Map<String, dynamic>;
   if (manifest['schema_version'] != 1 ||
       manifest['storage_block_bytes'] != _kBlockBytes) {
     stderr.writeln('Unsupported manifest');
@@ -85,6 +95,13 @@ Future<void> main(List<String> arguments) async {
       final asset = entry['asset'] as String;
       _checkRelative(asset);
       final from = File(p.join(source.path, asset));
+      if (entry['asset_sha256'] case final String packed) {
+        final digest = await sha256.bind(from.openRead()).first;
+        if (await from.length() != entry['asset_bytes'] ||
+            '$digest' != packed) {
+          throw FormatException('Download checksum mismatch: $asset');
+        }
+      }
       final to = File(p.join(staging.path, name));
       final digest = switch (entry['encoding']) {
         'raw' => await _copy(from, to),
@@ -100,11 +117,30 @@ Future<void> main(List<String> arguments) async {
       }
       stdout.writeln('Verified $key');
     }
-    for (final name in const ['tokenizer.json', 'model_io.json']) {
-      if (files.containsKey(name)) continue;
+    if (!files.containsKey('tokenizer.json')) {
       await File(
-        p.join(source.path, name),
-      ).copy(p.join(staging.path, names[name]!));
+        p.join(source.path, 'tokenizer.json'),
+      ).copy(p.join(staging.path, names['tokenizer.json']!));
+    }
+    final modelIo = File(p.join(source.path, 'model_io.json'));
+    final modelIoTarget = p.join(staging.path, names['model_io.json']!);
+    if (files.containsKey('model_io.json')) {
+      // Restored above.
+    } else if (modelIo.existsSync()) {
+      await modelIo.copy(modelIoTarget);
+    } else {
+      final io = {
+        for (final graph in _kGraphs)
+          graph: onnxModelIo(
+            await File(
+              p.join(staging.path, '${prefix}_$graph.onnx'),
+            ).readAsBytes(),
+          ),
+      };
+      await File(
+        modelIoTarget,
+      ).writeAsString('${const JsonEncoder.withIndent('  ').convert(io)}\n');
+      stdout.writeln('Wrote model_io.json from the graphs');
     }
 
     for (final graph in _kGraphs) {

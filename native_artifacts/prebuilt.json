@@ -238,6 +238,66 @@
     "release": "https://huggingface.co/telosnex/fonnx",
     "files": [
       {
+        "name": "cohere_transcribe_2_large_cache_init.onnx",
+        "sha256": "600b1135f12a245306e93fec107953e1f8358d803fc1e2f43d8f47bb0c8fdf79",
+        "bytes": 25604,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_cache_init.onnx"
+      },
+      {
+        "name": "cohere_transcribe_2_large_cache_init.onnx.data",
+        "sha256": "f08190a766a5448017f3ee40e89ef5b19d229a97bd73180fba00d954d574572c",
+        "bytes": 20348928,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_cache_init.onnx.data"
+      },
+      {
+        "name": "cohere_transcribe_2_large_decoder.onnx",
+        "sha256": "c1c16aaf7cea7e74d471d1a9c17a3d75df35c0da877091bc8e77abae2ccc42f8",
+        "bytes": 142836,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_decoder.onnx"
+      },
+      {
+        "name": "cohere_transcribe_2_large_decoder.onnx.data",
+        "sha256": "d1a03d71a842e4bbc0ca5cf168f7b78107853c99c6478adc2b99bd775022425d",
+        "bytes": 536973312,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_decoder.onnx.data"
+      },
+      {
+        "name": "cohere_transcribe_2_large_encoder.onnx",
+        "sha256": "07776b9e528da5afdbfec50cfd78104e3008536ea218fe81d321ab4cdde9d2d8",
+        "bytes": 1116155,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_encoder.onnx"
+      },
+      {
+        "name": "cohere_transcribe_2_large_encoder.onnx.data",
+        "sha256": "2fa15e327440a8a666400bac555c781dfb2efebc726bcb829f4ce5015a67da00",
+        "bytes": 2904467456,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_encoder.onnx.data"
+      },
+      {
+        "name": "cohere_transcribe_2_large_frontend.f32",
+        "sha256": "9146ac7cbdcc9daa9d28e4ef7ee9959b44a6990a30e8af2698ead4ab49176f9f",
+        "bytes": 133184,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_frontend.f32"
+      },
+      {
+        "name": "cohere_transcribe_2_large_manifest.json",
+        "sha256": "93a83514b3bf970bea0460fcf351dad09cd4e2854d864e28f46be2c466c89f43",
+        "bytes": 4554,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_manifest.json"
+      },
+      {
+        "name": "cohere_transcribe_2_large_model_io.json",
+        "sha256": "458a7196964851996a0ad0966f57b2ad281c44857f9dad8d20378f6aef2ce546",
+        "bytes": 14437,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_model_io.json"
+      },
+      {
+        "name": "cohere_transcribe_2_large_tokenizer.json",
+        "sha256": "e1d0e811976d86979b8d4320d26b52c626b45588b1d9bb39846613bdb054fee5",
+        "bytes": 1816684,
+        "url": "https://huggingface.co/telosnex/fonnx/resolve/6e2be7cb58ef85b15ca7734d2c4259d0f382219c/cohere_transcribe_2_large_tokenizer.json"
+      },
+      {
         "name": "cohere_transcribe_2_nano_cache_init.onnx",
         "sha256": "4bef505419ea5efb9abe6421dd1a74b1174670195ada7f17586517cfcc750d15",
         "bytes": 13826,

@@ -17,6 +17,26 @@ export 'src/kiln.g.dart' show prebuiltRuntimeFiles;
 /// Runtime releases require unique plain file names. In particular, the two
 /// FUTO Swipe `model_fp32.onnx` files therefore have distinct release names.
 const runtimeModelNamesByPath = <String, String>{
+  'cohereTranscribe/cohere_transcribe_2_large_cache_init.onnx':
+      'cohere_transcribe_2_large_cache_init.onnx',
+  'cohereTranscribe/cohere_transcribe_2_large_cache_init.onnx.data':
+      'cohere_transcribe_2_large_cache_init.onnx.data',
+  'cohereTranscribe/cohere_transcribe_2_large_decoder.onnx':
+      'cohere_transcribe_2_large_decoder.onnx',
+  'cohereTranscribe/cohere_transcribe_2_large_decoder.onnx.data':
+      'cohere_transcribe_2_large_decoder.onnx.data',
+  'cohereTranscribe/cohere_transcribe_2_large_encoder.onnx':
+      'cohere_transcribe_2_large_encoder.onnx',
+  'cohereTranscribe/cohere_transcribe_2_large_encoder.onnx.data':
+      'cohere_transcribe_2_large_encoder.onnx.data',
+  'cohereTranscribe/cohere_transcribe_2_large_frontend.f32':
+      'cohere_transcribe_2_large_frontend.f32',
+  'cohereTranscribe/cohere_transcribe_2_large_manifest.json':
+      'cohere_transcribe_2_large_manifest.json',
+  'cohereTranscribe/cohere_transcribe_2_large_model_io.json':
+      'cohere_transcribe_2_large_model_io.json',
+  'cohereTranscribe/cohere_transcribe_2_large_tokenizer.json':
+      'cohere_transcribe_2_large_tokenizer.json',
   'cohereTranscribe/cohere_transcribe_2_nano_cache_init.onnx':
       'cohere_transcribe_2_nano_cache_init.onnx',
   'cohereTranscribe/cohere_transcribe_2_nano_cache_init.onnx.data':

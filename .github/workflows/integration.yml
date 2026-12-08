@@ -44,7 +44,7 @@ jobs:
         with:
           path: example/assets/models/**/*.onnx
           key: hf-models-${{ runner.os }}-${{ hashFiles('native_artifacts/manifest.json', 'tool/fetch_hf_models.dart') }}
-      - run: dart run tool/fetch_hf_models.dart
+      - run: dart run tool/fetch_hf_models.dart --exclude cohereTranscribe/cohere_transcribe_2_large
       # Pins, models and the FUTO bundle; needs the models.
       # The token lifts the API rate limit (60 an hour per runner IP).
       - if: env.VERIFY_ARTIFACTS == 'true'
@@ -144,7 +144,7 @@ jobs:
           path: example/assets/models/**/*.onnx
           key: hf-models-${{ runner.os }}-${{ hashFiles('native_artifacts/manifest.json', 'tool/fetch_hf_models.dart') }}
       # test/web_models links to example/assets/models.
-      - run: dart run tool/fetch_hf_models.dart
+      - run: dart run tool/fetch_hf_models.dart --exclude cohereTranscribe/cohere_transcribe_2_large
       - uses: Telosnex/telosnex_ci_tools/actions/dart-test-browser@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
         with:
           platform: ${{ env.BROWSER }}
@@ -194,7 +194,7 @@ jobs:
         with:
           path: example/assets/models/**/*.onnx
           key: hf-models-${{ runner.os }}-${{ hashFiles('native_artifacts/manifest.json', 'tool/fetch_hf_models.dart') }}
-      - run: dart run tool/fetch_hf_models.dart
+      - run: dart run tool/fetch_hf_models.dart --exclude cohereTranscribe/cohere_transcribe_2_large
       # One target, so one Xcode build, install and launch. No build ahead
       # (flutter build ios --simulator): its generic destination does not
       # match flutter test's -destination id=<udid>, and Xcode rebuilt all.
@@ -232,7 +232,7 @@ jobs:
         with:
           path: example/assets/models/**/*.onnx
           key: hf-models-${{ runner.os }}-${{ hashFiles('native_artifacts/manifest.json', 'tool/fetch_hf_models.dart') }}
-      - run: dart run tool/fetch_hf_models.dart
+      - run: dart run tool/fetch_hf_models.dart --exclude cohereTranscribe/cohere_transcribe_2_large
       - name: Example integration tests
         working-directory: example
         env:
@@ -268,7 +268,7 @@ jobs:
         with:
           path: example/assets/models/**/*.onnx
           key: hf-models-${{ runner.os }}-${{ hashFiles('native_artifacts/manifest.json', 'tool/fetch_hf_models.dart') }}
-      - run: dart run tool/fetch_hf_models.dart
+      - run: dart run tool/fetch_hf_models.dart --exclude cohereTranscribe/cohere_transcribe_2_large
       - uses: Telosnex/telosnex_ci_tools/actions/android-test-apks@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
         with:
           working-directory: example

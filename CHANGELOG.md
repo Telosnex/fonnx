@@ -1,3 +1,18 @@
+## 1.4.0
+
+- `CohereTranscribeModel.large`: Cohere Transcribe 2.0 (2B parameters), on
+  native platforms. The 10 files (3.46 GB) are runtime downloads. On Cohere's
+  56 FLEURS test transcripts, 54 are the same as the full-precision model.
+  45 s of speech takes about 3 s on an M4 Max.
+- `CohereTranscribeModel.runsOnWeb`. On web, `CohereTranscribe.load` throws
+  `UnsupportedError` for large: browsers do not fetch its 2.9 GB encoder
+  weights.
+- `tool/cohere_transcribe/unpack.dart` reads the bundle manifest from
+  `config.json` too, checks each download's SHA-256, and writes
+  `model_io.json` from the graphs if the download has none.
+- `tool/fetch_hf_models.dart --exclude <prefix>`. CI does not download
+  Cohere Transcribe large; its tests have the `large_model` tag.
+
 ## 1.3.0
 
 - `CohereTranscribe`: speech-to-text with Cohere Transcribe 2.0 nano
