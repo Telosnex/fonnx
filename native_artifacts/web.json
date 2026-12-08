@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "sourceKey": "304d439815a69204f424adc8d8615df3744967880f1916a1cc977e975096112b",
-  "release": "https://github.com/Telosnex/fonnx/releases/tag/native-304d439815a69204",
+  "sourceKey": "a94df10f37d9519e7880ba71ac4a489eefc71953c6115de45918a4bec6146ed7",
+  "release": "https://github.com/Telosnex/fonnx/releases/tag/native-a94df10f37d9519e",
   "runner": "ubuntu-24.04",
   "toolchain": "onnxruntime-web 1.31.1 (npm), Dart 3.14.0",
   "webVersion": "05f5535b3e62d1cd",
@@ -29,7 +29,7 @@
       "sha256": "9a021e2bd2b806a026ebf48eae609125d6fedebf4e2eba78bd10e1937dc8e074",
       "bytes": 212361,
       "source": "release",
-      "url": "https://github.com/Telosnex/fonnx/releases/download/native-304d439815a69204/web-kokoro_engine.dart.js.gz",
+      "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/web-kokoro_engine.dart.js.gz",
       "downloadSha256": "3a74294f0a18963dadb40ce01d7cb36c8171b29bed1346a977b0cf2072758ad0"
     },
     {
@@ -109,7 +109,7 @@
       "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
       "bytes": 24738,
       "source": "release",
-      "url": "https://github.com/Telosnex/fonnx/releases/download/native-304d439815a69204/web-ort-wasm-simd-threaded.mjs.gz",
+      "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/web-ort-wasm-simd-threaded.mjs.gz",
       "downloadSha256": "152daf9922f929f182540ca8215f8d3f00c66dd6ed090950450a4b69058932a0"
     },
     {
@@ -117,7 +117,7 @@
       "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
       "bytes": 14848852,
       "source": "release",
-      "url": "https://github.com/Telosnex/fonnx/releases/download/native-304d439815a69204/web-ort-wasm-simd-threaded.wasm.gz",
+      "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/web-ort-wasm-simd-threaded.wasm.gz",
       "downloadSha256": "2e0732a6750e924213588bd80dafd60046625a73101c5fb3bdfdd7263a4efde9"
     },
     {
@@ -125,7 +125,7 @@
       "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234",
       "bytes": 53725,
       "source": "release",
-      "url": "https://github.com/Telosnex/fonnx/releases/download/native-304d439815a69204/web-ort.min.mjs.gz",
+      "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/web-ort.min.mjs.gz",
       "downloadSha256": "5c7f912c5287b981581c2b56e03a3808c6ef25f0937c9f2f136587e269dcb366"
     },
     {
