@@ -1,7 +1,9 @@
 # Upstream sources, checked daily by the Upstream watch workflow
-# (telosnex_ci_tools, lib/src/upstream.dart). Set `seen` to skip an update.
+# (telosnex_ci_tools, lib/src/upstream.dart). Set `seen` to skip an update;
+# for the `run` source, pass `--seen` to the script.
 sources:
   # An update is a release on GitHub, Maven and npm, as updating.md needs;
   # see the script.
+  # 1.32.0 is seen: not on npm after 25 days (2026-12-08). Wait for 1.32.x.
   - name: microsoft/onnxruntime
-    run: dart .github/ort_watch.dart
+    run: dart .github/ort_watch.dart --seen 1.32.0

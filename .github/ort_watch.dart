@@ -10,6 +10,9 @@
 // Like the default of a `tags` source, a patch release of the pinned minor
 // version does not alert.
 //
+// `--seen <version>` treats that version and older ones as taken, like `seen`
+// of a `tags` source: they do not alert. A newer release alerts as usual.
+//
 // Exit 0: up to date; 1: an update, or a release that waited too long;
 // 2: an error.
 
@@ -27,16 +30,25 @@ const npmUrl = 'https://registry.npmjs.org/onnxruntime-web';
 
 final _stable = RegExp(r'^\d+\.\d+\.\d+$');
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   try {
-    exit(await check());
+    String? seen;
+    if (args.isNotEmpty) {
+      if (args.length != 2 ||
+          args[0] != '--seen' ||
+          !_stable.hasMatch(args[1])) {
+        throw ArgumentError('usage: ort_watch.dart [--seen <x.y.z>]');
+      }
+      seen = args[1];
+    }
+    exit(await check(seen: seen));
   } on Object catch (e) {
     stdout.writeln('Error: $e');
     exit(2);
   }
 }
 
-Future<int> check() async {
+Future<int> check({String? seen}) async {
   final pin =
       (jsonDecode(File(pinFile).readAsStringSync()) as Map)['version']
           as String;
@@ -82,10 +94,17 @@ Future<int> check() async {
     );
   }
 
-  final newer = releases.keys.where((v) => compareMinor(v, pin) > 0).toList()
-    ..sort(compare);
+  final newer =
+      releases.keys
+          .where((v) => compareMinor(v, pin) > 0)
+          .where((v) => seen == null || compare(v, seen) > 0)
+          .toList()
+        ..sort(compare);
   if (newer.isEmpty) {
-    stdout.writeln('Pinned $pin; no newer minor release on GitHub.');
+    stdout.writeln(
+      'Pinned $pin; no newer minor release on GitHub'
+      '${seen == null ? '' : ' after $seen (seen)'}.',
+    );
     return 0;
   }
   final ready = newer.where((v) => maven.contains(v) && npm.contains(v));

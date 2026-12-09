@@ -4,6 +4,8 @@ FONNX ships ONNX Runtime (ORT) through `hook/build.dart`. No ORT binaries are
 tracked in Git. The `Upstream watch` workflow alerts when a newer minor ORT release is on
 GitHub, Maven and npm (`.github/ort_watch.dart`). It also alerts when a
 release has waited more than 14 days for Maven or npm.
+To skip a release, pass `--seen <version>` to the script in
+`.github/upstream.yaml`. Remove it when you update past that version.
 
 The 1.27.0 → 1.31.1 update ([#34](https://github.com/Telosnex/fonnx/pull/34))
 is a worked example of everything below.
