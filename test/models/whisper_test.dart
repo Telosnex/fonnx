@@ -87,6 +87,81 @@ void main() {
     }, skip: largerDirectory == null ? 'FONNX_WHISPER_DIR is not set' : false);
   }
 
+  group('close', () {
+    const rain = 'The rain in Spain falls mainly on the plane.';
+    final tiny = WhisperBundle.tiny('example/assets/models/whisper');
+    late Uint8List bytes;
+    setUpAll(() async {
+      bytes = await File(
+        'test/data/audio_sample_ac1_ar16000.pcm',
+      ).readAsBytes();
+    });
+
+    /// Loads tiny, then [other], then tiny.
+    Future<void> switchTo(WhisperBundle other) async {
+      for (final bundle in [tiny, other, tiny]) {
+        final model = Whisper.load(bundle);
+        expect(model.bundle, bundle);
+        expect(await model.doInference(bytes), rain);
+        final different = bundle == tiny ? other : tiny;
+        expect(() => Whisper.load(different), throwsStateError);
+        await model.close();
+        await expectLater(model.doInference(bytes), throwsStateError);
+      }
+    }
+
+    test('lets another bundle load', () async {
+      // The same model at other paths, because base is not in CI.
+      final directory = await Directory.systemTemp.createTemp('fonnx_whisper');
+      addTearDown(() => directory.delete(recursive: true));
+      final other = WhisperBundle.tiny(directory.path);
+      await File(tiny.encoderPath).copy(other.encoderPath);
+      await File(tiny.decoderPath).copy(other.decoderPath);
+      await switchTo(other);
+    });
+
+    test(
+      'lets another size load',
+      () => switchTo(WhisperBundle.base(largerDirectory!)),
+      skip: largerDirectory == null ? 'FONNX_WHISPER_DIR is not set' : false,
+    );
+
+    test('waits for the transcriptions in the queue', () async {
+      final model = Whisper.load(tiny);
+      final done = <String>[];
+      final transcripts = [
+        for (var i = 0; i < 2; i++)
+          model.doInference(bytes).whenComplete(() => done.add('$i')),
+      ];
+      final closing = model.close().then((_) => done.add('close'));
+      await expectLater(model.doInference(bytes), throwsStateError);
+      expect(await Future.wait(transcripts), [rain, rain]);
+      await closing;
+      expect(done, ['0', '1', 'close']);
+    });
+
+    test('works before the first transcription, and twice', () async {
+      final model = Whisper.load(tiny);
+      await model.close();
+      final next = Whisper.load(tiny);
+      expect(next, isNot(same(model)));
+      // The second close of the old instance does not affect the new one.
+      await model.close();
+      expect(Whisper.load(tiny), same(next));
+      await next.close();
+      await expectLater(next.doInference(bytes), throwsStateError);
+    });
+
+    test('works after a failed load', () async {
+      final model = Whisper.load(WhisperBundle.tiny('missing'));
+      await expectLater(model.doInference(bytes), throwsException);
+      await model.close();
+      final next = Whisper.load(tiny);
+      expect(await next.doInference(bytes), rain);
+      await next.close();
+    });
+  });
+
   test('Whisper performance', () async {
     final bytes = await File(
       'test/data/audio_sample_ac1_ar16000.pcm',

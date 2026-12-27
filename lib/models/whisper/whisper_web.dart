@@ -7,7 +7,8 @@ import 'package:fonnx/src/web_loader.dart';
 
 import 'src/whisper_engine.dart';
 
-Whisper getWhisper(WhisperBundle bundle) => WhisperWeb(bundle);
+Whisper getWhisper(WhisperBundle bundle, {void Function()? onClose}) =>
+    WhisperWeb(bundle, onClose: onClose);
 
 @JS('window.fonnxWhisperLoad')
 external JSPromise<JSAny?> _loadJs(
@@ -40,7 +41,9 @@ external JSPromise<JSAny?> _closeJs(JSString engineId);
 /// Worker. The log-mel features and the beam search run here, in the same
 /// Dart code as native.
 class WhisperWeb implements Whisper {
-  WhisperWeb(this.bundle);
+  WhisperWeb(this.bundle, {void Function()? onClose}) : _onClose = onClose;
+
+  final void Function()? _onClose;
 
   @override
   final WhisperBundle bundle;
@@ -49,9 +52,13 @@ class WhisperWeb implements Whisper {
   late final _engine = WhisperEngine(_backend);
   Future<void>? _loading;
   Future<void> _pending = Future<void>.value();
+  Future<void>? _closing;
 
   @override
   Future<String> doInference(Uint8List bytes) {
+    if (_closing != null) {
+      return Future.error(StateError('Whisper is closed: $bundle'));
+    }
     final samples = bytes.toAudioFloat32List();
     return _enqueue(() async {
       await (_loading ??= _backend.load(bundle).catchError((Object error) {
@@ -59,6 +66,17 @@ class WhisperWeb implements Whisper {
         throw error;
       }));
       return _engine.transcribe(samples);
+    });
+  }
+
+  @override
+  Future<void> close() {
+    final closing = _closing;
+    if (closing != null) return closing;
+    _onClose?.call();
+    return _closing = _enqueue(() async {
+      // The model loads on first use, so there can be nothing to free.
+      if (_loading != null) await _engine.close();
     });
   }
 
