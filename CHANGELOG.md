@@ -1,3 +1,10 @@
+## 1.5.0
+
+- `Whisper.close()`, on native and web: unloads the model after the
+  transcriptions in the queue. `Whisper.load` then accepts another bundle, so
+  an app can change the Whisper size without a restart. `doInference` on a
+  closed instance throws `StateError`.
+
 ## 1.4.0
 
 - `CohereTranscribeModel.large`: Cohere Transcribe 2.0 (2B parameters), on

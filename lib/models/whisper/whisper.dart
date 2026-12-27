@@ -78,6 +78,9 @@ abstract class Whisper {
   WhisperBundle get bundle;
 
   /// Returns the one Whisper instance. It loads the model on first use.
+  ///
+  /// Throws [StateError] if an instance with another bundle is open. To
+  /// change the model, await [close] on that instance first.
   static Whisper load(WhisperBundle bundle) {
     if ([
       bundle.encoderPath,
@@ -89,10 +92,20 @@ abstract class Whisper {
     if (current != null && current.bundle != bundle) {
       throw StateError('Whisper is already loaded from ${current.bundle}');
     }
-    return _instance ??= getWhisper(bundle);
+    return _instance ??= getWhisper(bundle, onClose: () => _instance = null);
   }
 
   /// Transcribes [bytes]: 16-bit little-endian PCM, mono, 16 kHz, at most
   /// 30 seconds.
+  ///
+  /// Throws [StateError] after [close].
   Future<String> doInference(Uint8List bytes);
+
+  /// Unloads the model, after the transcriptions that are already in the
+  /// queue. This instance cannot be used again.
+  ///
+  /// [load] accepts another bundle as soon as this is called. Await the
+  /// result before you use the new instance, so that only one model is in
+  /// memory. A second call returns the same future.
+  Future<void> close();
 }

@@ -65,6 +65,31 @@ void main() {
     );
     expect(transcript, startsWith('The rain in Spain falls mainly'));
     expect(transcript, contains('How are you doing?'));
+    await whisper.close();
+  });
+
+  test('Whisper close lets another bundle load', () async {
+    const text = 'The rain in Spain falls mainly on the plane.';
+    final rain = await _bytes('data/audio_sample_ac1_ar16000.pcm');
+    final tiny = WhisperBundle.tiny('web_models/whisper');
+    // The same files at another URL, because base is not in CI.
+    final other = WhisperBundle.tiny('web_models/../web_models/whisper');
+
+    final unused = Whisper.load(other);
+    await unused.close();
+    await expectLater(unused.doInference(rain), throwsStateError);
+
+    for (final bundle in [tiny, other, tiny]) {
+      final whisper = Whisper.load(bundle);
+      final different = bundle == tiny ? other : tiny;
+      expect(() => Whisper.load(different), throwsStateError);
+      final transcript = whisper.doInference(rain);
+      // During the transcription.
+      final closing = whisper.close();
+      await expectLater(whisper.doInference(rain), throwsStateError);
+      expect(await transcript, text);
+      await closing;
+    }
   });
 
   test('NemoAsr', () async {
