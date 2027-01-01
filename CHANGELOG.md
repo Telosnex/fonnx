@@ -1,3 +1,13 @@
+## 1.6.0
+
+- `WolfDefender.classify` has an optional `windowSize`, 128 to 2048 tokens.
+- The default window is 512 tokens; it was 2048. On an M4 Max, 88,000
+  characters take 2.7 s instead of 4.3 s, and about 700 MB less memory. The
+  scores of texts longer than 510 tokens change. Pass `windowSize: 2048` for
+  the scores of 1.5.0.
+- A class that implements `WolfDefender`, such as a test fake, must add the
+  `windowSize` parameter to `classify`.
+
 ## 1.5.0
 
 - `Whisper.close()`, on native and web: unloads the model after the

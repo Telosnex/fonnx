@@ -25,10 +25,13 @@ dart run tool/wolf_defender/convert_tokenizer.dart tokenizer.json \
 A ModernBERT sequence classifier: inputs `input_ids` and `attention_mask`
 (int64, 1 × at most 2048), output `logits` (benign, injection). fonnx
 tokenizes in Dart (`src/wolf_defender_tokenizer.dart`), adds `<bos>` (2) and
-`<eos>` (1) to each window of 2046 tokens, and pools the windows as
-Patronus's `inference.py` and `POOLING.json` define: a per-class smooth
-maximum with temperature 1 for one window and 0.1 for more, then softmax.
-The threshold is a probability greater than 0.5.
+`<eos>` (1) to each window, and pools the windows as Patronus's
+`inference.py` and `POOLING.json` define: a per-class smooth maximum with
+temperature 1 for one window and 0.1 for more, then softmax. The threshold is
+a probability greater than 0.5.
+
+A window has at most 510 tokens by default. Patronus's `inference.py` uses
+2046: `classify(text, windowSize: 2048)`. The goldens use that size.
 
 Because the maximum is per class, a strongly benign window and a strongly
 injected window of the same text can balance near 0.5.

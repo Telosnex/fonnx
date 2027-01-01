@@ -46,6 +46,17 @@ const wolfDefenderModelFileName = 'wolf_defender_edge_int8_weights.onnx';
 
 const wolfDefenderTokenizerFileName = 'wolf_defender_edge_tokenizer.bin';
 
+/// The default `windowSize` of [WolfDefender.classify].
+const wolfDefenderDefaultWindowSize = 512;
+
+/// The smallest `windowSize` of [WolfDefender.classify]. Half of it is the
+/// overlap with the window before it.
+const wolfDefenderMinWindowSize = 128;
+
+/// The largest `windowSize` of [WolfDefender.classify], and the size that
+/// Patronus's `inference.py` uses.
+const wolfDefenderMaxWindowSize = 2048;
+
 /// The model's output for one window of a text.
 final class WolfDefenderWindowScore {
   const WolfDefenderWindowScore({
@@ -93,7 +104,8 @@ final class WolfDefenderResult {
   /// The token count of the text.
   final int tokens;
 
-  /// The model runs: one per 2046 tokens, with an overlap of 64.
+  /// The model runs: one for each window of the text. Adjacent windows
+  /// overlap by 64 tokens.
   final int windows;
 
   /// The output of each window, in text order. [injectionProbability]
@@ -110,8 +122,9 @@ final class WolfDefenderResult {
 /// Defender Edge (80M parameters, Apache 2.0): for example in email,
 /// documents, web pages, and tool results before an AI model reads them.
 ///
-/// The text has no length limit. Each 2046 tokens is one model run, and the
-/// results combine. The model was trained mainly on English and German.
+/// The text has no length limit. A long text is split into windows; each is
+/// one model run, and the results combine. The model was trained mainly on
+/// English and German.
 abstract class WolfDefender {
   static WolfDefender? _instance;
 
@@ -130,5 +143,17 @@ abstract class WolfDefender {
     return _instance ??= getWolfDefender(bundle);
   }
 
-  Future<WolfDefenderResult> classify(String text);
+  /// Classifies [text].
+  ///
+  /// [windowSize] is the most tokens in one model run, with the 2 that mark
+  /// the start and the end: [wolfDefenderMinWindowSize] to
+  /// [wolfDefenderMaxWindowSize]. A smaller window takes less time and memory
+  /// for a long text, because the cost of attention grows with the square of
+  /// the window. It also gives the model less context, and can change the
+  /// score of a text that is longer than one window. Compare scores only
+  /// between calls with the same size.
+  Future<WolfDefenderResult> classify(
+    String text, {
+    int windowSize = wolfDefenderDefaultWindowSize,
+  });
 }

@@ -52,14 +52,14 @@ final class WolfDefenderIsolateManager {
   }
 
   /// Records cross the isolate boundary; the result class is rebuilt here.
-  Future<WolfDefenderResult> classify(String text) async {
+  Future<WolfDefenderResult> classify(String text, int windowSize) async {
     final (
       probability,
       tokens,
       windows,
       scores,
     ) = await _request<(double, int, int, List<(double, double, int, int)>)>(
-      _ClassifyMessage(text),
+      _ClassifyMessage(text, windowSize),
     );
     return WolfDefenderResult(
       injectionProbability: probability,
@@ -128,7 +128,10 @@ void _entryPoint(SendPort handshake) {
           );
           rawEnvelope.reply.send(null);
         case _ClassifyMessage():
-          final result = await engine!.classify(command.text);
+          final result = await engine!.classify(
+            command.text,
+            windowSize: command.windowSize,
+          );
           rawEnvelope.reply.send((
             result.injectionProbability,
             result.tokens,
@@ -167,8 +170,9 @@ final class _InitializeMessage extends _Command {
 }
 
 final class _ClassifyMessage extends _Command {
-  const _ClassifyMessage(this.text);
+  const _ClassifyMessage(this.text, this.windowSize);
   final String text;
+  final int windowSize;
 }
 
 final class _CloseMessage extends _Command {

@@ -169,7 +169,11 @@ void main() {
                 as List)
             .cast<Map<String, dynamic>>();
     for (final entry in golden) {
-      final result = await defender.classify(entry['text'] as String);
+      // The references use the window size of Patronus's inference.py.
+      final result = await defender.classify(
+        entry['text'] as String,
+        windowSize: wolfDefenderMaxWindowSize,
+      );
       expect(result.tokens, entry['tokens']);
       final expected = (entry['int8_weights'] as num).toDouble();
       // The references are from Apple M4; WebAssembly rounds differently.

@@ -4,9 +4,6 @@ import 'dart:typed_data';
 import '../wolf_defender.dart';
 import 'wolf_defender_tokenizer.dart';
 
-/// The positions of one model input, with `<bos>` and `<eos>`.
-const wolfDefenderWindowPositions = 2048;
-
 /// Adjacent windows share this many tokens.
 const wolfDefenderWindowOverlap = 64;
 
@@ -15,8 +12,8 @@ const _eos = 1;
 
 /// Runs the Wolf Defender graph.
 abstract interface class WolfDefenderOnnxBackend {
-  /// The two logits, benign and injection, of [ids]: `<bos>`, at most 2046
-  /// tokens, and `<eos>`. The graph takes int64; web has no Int64List, so
+  /// The two logits, benign and injection, of [ids]: `<bos>`, the tokens of
+  /// one window, and `<eos>`. The graph takes int64; web has no Int64List, so
   /// each backend converts.
   Future<Float32List> run(Int32List ids);
 
@@ -36,10 +33,13 @@ final class WolfDefenderEngine {
 
   Future<void> close() => _backend.close();
 
-  Future<WolfDefenderResult> classify(String text) async {
+  Future<WolfDefenderResult> classify(
+    String text, {
+    int windowSize = wolfDefenderDefaultWindowSize,
+  }) async {
     final starts = <int>[];
     final tokens = _tokenizer.encode(text, starts: starts);
-    final windows = wolfDefenderWindows(tokens.length);
+    final windows = wolfDefenderWindows(tokens.length, windowSize);
     final logits = <Float32List>[];
     for (final (start, end) in windows) {
       final ids = Int32List(end - start + 2);
@@ -89,11 +89,24 @@ int wolfDefenderWindowEnd(List<int> starts, int token, int textLength) {
   return textLength;
 }
 
-/// The token ranges of the windows of [tokens] tokens. Each has at most 2046
-/// tokens; each after the first starts 64 tokens before the end of the one
-/// before it. No tokens is one empty window.
-List<(int, int)> wolfDefenderWindows(int tokens) {
-  const size = wolfDefenderWindowPositions - 2;
+/// Throws a [RangeError] if [windowSize] is not a size that
+/// [WolfDefender.classify] accepts.
+void checkWolfDefenderWindowSize(int windowSize) =>
+    RangeError.checkValueInInterval(
+      windowSize,
+      wolfDefenderMinWindowSize,
+      wolfDefenderMaxWindowSize,
+      'windowSize',
+    );
+
+/// The token ranges of the windows of [tokens] tokens. Each has at most
+/// [windowSize] - 2 tokens, which leaves room for `<bos>` and `<eos>`; each
+/// after the first starts 64 tokens before the end of the one before it. No
+/// tokens is one empty window.
+List<(int, int)> wolfDefenderWindows(int tokens, int windowSize) {
+  // A window that is not longer than the overlap would repeat without end.
+  checkWolfDefenderWindowSize(windowSize);
+  final size = windowSize - 2;
   final windows = <(int, int)>[];
   var start = 0;
   while (true) {

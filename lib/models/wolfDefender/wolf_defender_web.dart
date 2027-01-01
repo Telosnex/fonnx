@@ -41,13 +41,19 @@ class WolfDefenderWeb implements WolfDefender {
   Future<void> _pending = Future<void>.value();
 
   @override
-  Future<WolfDefenderResult> classify(String text) => _enqueue(() async {
-    final engine = await (_engine ??= _load().catchError((Object error) {
-      _engine = null;
-      throw error;
-    }));
-    return engine.classify(text);
-  });
+  Future<WolfDefenderResult> classify(
+    String text, {
+    int windowSize = wolfDefenderDefaultWindowSize,
+  }) async {
+    checkWolfDefenderWindowSize(windowSize);
+    return _enqueue(() async {
+      final engine = await (_engine ??= _load().catchError((Object error) {
+        _engine = null;
+        throw error;
+      }));
+      return engine.classify(text, windowSize: windowSize);
+    });
+  }
 
   Future<WolfDefenderEngine> _load() async {
     final response = await _fetch(bundle.tokenizerPath.toJS).toDart;

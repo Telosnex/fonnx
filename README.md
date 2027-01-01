@@ -198,10 +198,28 @@ WebAssembly. fonnx does not use Patronus's other 58 MB file, with dynamic
 int8 activations: it matched on 98.7% on Apple M4, but on 94% on x86 and
 WebAssembly, and it reversed a reference decision on the ARM CPUs of CI.
 
-A text of any length is split into windows of 2046 tokens that overlap by 64.
-On an M4 Max, a 72-token email takes 9 ms, and a full window 370 ms. The
-model needs about 200 MB after loading, and a full window about 600 MB more
-for the attention activations.
+A text of any length is split into windows that overlap by 64 tokens. A
+window is 512 tokens by default. `windowSize` changes it, from 128 to 2048,
+the size that Patronus uses:
+
+```dart
+final result = await defender.classify(emailText, windowSize: 2048);
+```
+
+On an M4 Max, a 72-token email takes 9 ms. For 88,000 characters of source
+code and diffs (34,000 tokens):
+
+| `windowSize` | Time | Memory over the loaded model |
+|---|---|---|
+| 512 | 2.7 s | 60 MB |
+| 1024 | 3.1 s | 180 MB |
+| 2048 | 4.3 s | 780 MB |
+
+On 806 labeled texts of 511 to 13,405 tokens, 512 found 77.7% of the
+injections with 1.9% false alarms, and 2048 found 77.9% with 2.1%. On 222
+long benign texts, most of them many short documents joined together, 512
+flagged 10 and 2048 flagged 3: a smaller window gives a document that the
+model is wrong about more weight.
 
 ### Speech-to-text with Cohere Transcribe
 

@@ -101,11 +101,51 @@ void main() {
     expect(wolfDefenderWindowEnd(starts, 6, 12), 12);
   });
 
-  test('windows: 2046 tokens each, 64 overlap', () {
-    expect(wolfDefenderWindows(0), [(0, 0)]);
-    expect(wolfDefenderWindows(2046), [(0, 2046)]);
-    expect(wolfDefenderWindows(2047), [(0, 2046), (1982, 2047)]);
-    expect(wolfDefenderWindows(5000), [(0, 2046), (1982, 4028), (3964, 5000)]);
+  test('windows: 2 tokens less than the size each, 64 overlap', () {
+    expect(wolfDefenderWindows(0, 512), [(0, 0)]);
+    expect(wolfDefenderWindows(510, 512), [(0, 510)]);
+    expect(wolfDefenderWindows(511, 512), [(0, 510), (446, 511)]);
+    expect(wolfDefenderWindows(2046, 2048), [(0, 2046)]);
+    expect(wolfDefenderWindows(2047, 2048), [(0, 2046), (1982, 2047)]);
+    expect(wolfDefenderWindows(5000, 2048), [
+      (0, 2046),
+      (1982, 4028),
+      (3964, 5000),
+    ]);
+  });
+
+  test('windows cover every token, at each size', () {
+    for (final size in [wolfDefenderMinWindowSize, 129, 512, 2048]) {
+      for (final tokens in [1, 126, 127, 510, 511, 2047, 9999]) {
+        final windows = wolfDefenderWindows(tokens, size);
+        expect(windows.first.$1, 0);
+        expect(windows.last.$2, tokens);
+        for (var w = 0; w < windows.length; w++) {
+          final (start, end) = windows[w];
+          expect(end - start, lessThanOrEqualTo(size - 2));
+          if (w > 0) expect(start, windows[w - 1].$2 - 64);
+        }
+      }
+    }
+  });
+
+  test('a window size out of range throws', () async {
+    // The check is before the load, so these paths are not read.
+    final defender = WolfDefenderNative(
+      const WolfDefenderBundle(modelPath: 'none', tokenizerPath: 'none'),
+    );
+    for (final size in [
+      -1,
+      0,
+      wolfDefenderMinWindowSize - 1,
+      wolfDefenderMaxWindowSize + 1,
+    ]) {
+      expect(() => wolfDefenderWindows(10, size), throwsRangeError);
+      await expectLater(
+        defender.classify('text', windowSize: size),
+        throwsRangeError,
+      );
+    }
   });
 
   test('pooling: one window is softmax; more is a smooth maximum', () {
@@ -137,7 +177,11 @@ void main() {
     test('probabilities match the reference', () async {
       for (final entry in _golden('probability_golden.json')) {
         final text = entry['text']! as String;
-        final result = await defender.classify(text);
+        // The window size of Patronus's inference.py.
+        final result = await defender.classify(
+          text,
+          windowSize: wolfDefenderMaxWindowSize,
+        );
         final expected = (entry['int8_weights']! as num).toDouble();
         expect(result.tokens, entry['tokens'], reason: jsonEncode(text));
         // Kernels round differently on each CPU: on the reference texts,
@@ -161,8 +205,19 @@ void main() {
       final golden = _golden('probability_golden.json').last;
       final text = golden['text']! as String;
       final result = await defender.classify(text);
-      expect(result.windows, wolfDefenderWindows(result.tokens).length);
-      expect(result.windows, greaterThan(3));
+      expect(
+        result.windows,
+        wolfDefenderWindows(
+          result.tokens,
+          wolfDefenderDefaultWindowSize,
+        ).length,
+      );
+      final large = await defender.classify(text, windowSize: 2048);
+      expect(large.tokens, result.tokens);
+      expect(large.windows, wolfDefenderWindows(large.tokens, 2048).length);
+      expect(large.windows, greaterThan(3));
+      expect(result.windows, greaterThan(large.windows));
+      expect(large.isInjection, isTrue);
       expect(result.isInjection, isTrue);
 
       final scores = result.windowScores;
