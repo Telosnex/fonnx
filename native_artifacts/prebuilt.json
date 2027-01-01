@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "sourceKey": "a94df10f37d9519e7880ba71ac4a489eefc71953c6115de45918a4bec6146ed7",
-  "release": "https://github.com/Telosnex/fonnx/releases/tag/native-a94df10f37d9519e",
+  "sourceKey": "913f1c5fc84df0c9eba84433113b57da248887cef1893167fed422db26239284",
+  "release": "https://github.com/Telosnex/fonnx/releases/tag/native-913f1c5fc84df0c9",
   "targets": {
     "android-arm": {
-      "runner": "ubuntu22 20261129.378.1",
+      "runner": "ubuntu22 20261213.390.1",
       "toolchain": "Android NDK 30.0.16248370, cmake version 3.31.6",
       "minOSVersion": 24,
       "files": [
@@ -19,16 +19,16 @@
         },
         {
           "name": "libfonnx_ort_session_finalizer.so",
-          "sha256": "7716f447781a037186ecf3d8fda8ee20701f2bc5c979df30f3e6fb3d73669bf6",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/android-arm-libfonnx_ort_session_finalizer.so.gz",
-          "downloadSha256": "f3104b129aed5c4c2b1a7b9eed4a8154c62d958cca318312c174d6b6c0bfa855",
+          "sha256": "a84157dfa0c12ca68a4c192813ee7cf9d2b4d8e2ad15ed1bce2edb232f492c50",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/android-arm-libfonnx_ort_session_finalizer.so.gz",
+          "downloadSha256": "327620c16d7978f87132a738510e7a49beb1161eff3eba50216775e09a05f7b0",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
       ]
     },
     "android-arm64": {
-      "runner": "ubuntu22 20261129.378.1",
+      "runner": "ubuntu22 20261213.390.1",
       "toolchain": "Android NDK 30.0.16248370, cmake version 3.31.6",
       "minOSVersion": 24,
       "files": [
@@ -43,16 +43,16 @@
         },
         {
           "name": "libfonnx_ort_session_finalizer.so",
-          "sha256": "b53f17cf27e853642f94b522845b7d4af74c3a0915c523d3c617302d130ee006",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/android-arm64-libfonnx_ort_session_finalizer.so.gz",
-          "downloadSha256": "45e9403c7362762b70438beedc254d5a6e255995f00a62d587934fa4d6ff0c80",
+          "sha256": "a990a24d08e388b268454d3d095f4557b14b24e85c162a7d9ae986ec645c9c1e",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/android-arm64-libfonnx_ort_session_finalizer.so.gz",
+          "downloadSha256": "f1e6046b36cf649a53142d8ab65976ed3e462cac66de1d498b5616ce98c4ad9f",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
       ]
     },
     "android-x64": {
-      "runner": "ubuntu22 20261129.378.1",
+      "runner": "ubuntu22 20261213.390.1",
       "toolchain": "Android NDK 30.0.16248370, cmake version 3.31.6",
       "minOSVersion": 24,
       "files": [
@@ -67,23 +67,23 @@
         },
         {
           "name": "libfonnx_ort_session_finalizer.so",
-          "sha256": "52c14f4689ff3bdb8588c1b6471fdd0d6445e2aa76fdffde770f499b5e56f790",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/android-x64-libfonnx_ort_session_finalizer.so.gz",
-          "downloadSha256": "dc881991c4c4df131143b224be683df3396f76644e89eb8ceb1da9768222593a",
+          "sha256": "de58e6a7bf787d53636e53180d68f07d76297ff8409784f2a53667f2d1d85a41",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/android-x64-libfonnx_ort_session_finalizer.so.gz",
+          "downloadSha256": "ccda5f1c228fc548724e711bd50f80ac6c402c29a3ae086b4b1dc0fc5e9409b1",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
       ]
     },
     "ios-arm64-iphoneos": {
-      "runner": "macos15 20261130.0572.1",
+      "runner": "macos15 20261215.0602.1",
       "toolchain": "Xcode 16.4, cmake version 4.5.1",
       "minOSVersion": 15,
       "files": [
         {
           "name": "libonnxruntime.dylib",
           "sha256": "9e66a0d431d6056018f443e41c4b7aa7de5a90a5aba1a2debf4c04333ad13a40",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/ios-arm64-iphoneos-libonnxruntime.dylib.gz",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/ios-arm64-iphoneos-libonnxruntime.dylib.gz",
           "downloadSha256": "41a9020fecc9cec5f8f53589dfcbdef3ed18402ac673c93cb177b1cb2d8e7ba9",
           "delivery": "bundle",
           "asset": "onnx/ort_ffi_bindings.dart"
@@ -91,7 +91,7 @@
         {
           "name": "libfonnx_ort_session_finalizer.dylib",
           "sha256": "d3114a958abcf0d3dc15115b237435d8af37c2ff221499faabe6d020ac00b629",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/ios-arm64-iphoneos-libfonnx_ort_session_finalizer.dylib.gz",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/ios-arm64-iphoneos-libfonnx_ort_session_finalizer.dylib.gz",
           "downloadSha256": "f0eae6f31448538bca93fe385e9126fcdfa66d8e9682e842bfb0e52c76ad82cc",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
@@ -99,14 +99,14 @@
       ]
     },
     "ios-arm64-iphonesimulator": {
-      "runner": "macos15 20261130.0572.1",
+      "runner": "macos15 20261215.0602.1",
       "toolchain": "Xcode 16.4, cmake version 4.5.1",
       "minOSVersion": 15,
       "files": [
         {
           "name": "libonnxruntime.dylib",
           "sha256": "6148d6de942719426f74103d1b68c8390ee9e7fff61f4149699bb75e5cbf146d",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/ios-arm64-iphonesimulator-libonnxruntime.dylib.gz",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/ios-arm64-iphonesimulator-libonnxruntime.dylib.gz",
           "downloadSha256": "a36d14da9b8ae4e8dbe79d8603f10ecd85a8d697ecada5719186b7ab2d1ab772",
           "delivery": "bundle",
           "asset": "onnx/ort_ffi_bindings.dart"
@@ -114,7 +114,7 @@
         {
           "name": "libfonnx_ort_session_finalizer.dylib",
           "sha256": "7754ed78f0fcfbe83c22fbc7d051888d8fd432e3262a964bf3c7b85ed7216b59",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/ios-arm64-iphonesimulator-libfonnx_ort_session_finalizer.dylib.gz",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/ios-arm64-iphonesimulator-libfonnx_ort_session_finalizer.dylib.gz",
           "downloadSha256": "3f51f6857283adb77498ac6ae179fab3ba4fe1451165ace4967e788216748975",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
@@ -122,8 +122,8 @@
       ]
     },
     "linux-arm64": {
-      "runner": "ubuntu22-arm64 20261129.207.1",
-      "toolchain": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, cmake version 3.31.6",
+      "runner": "ubuntu22-arm64 20261213.219.1",
+      "toolchain": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, cmake version 3.31.6",
       "files": [
         {
           "name": "libonnxruntime.so",
@@ -135,17 +135,17 @@
         },
         {
           "name": "libfonnx_ort_session_finalizer.so",
-          "sha256": "d3d28ab4285c390e51eb85ecc11c6fd78d50798723991b831fed70f0443105c5",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/linux-arm64-libfonnx_ort_session_finalizer.so.gz",
-          "downloadSha256": "49c04d2f13cbe40debd50119a55c59fc806684fa07d540e148f590ee6891a1b9",
+          "sha256": "cd2dd65078c99ae54c52d87091998b70947aaf00b3dc5432315e2bbe57bceded",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/linux-arm64-libfonnx_ort_session_finalizer.so.gz",
+          "downloadSha256": "faaa8b039acd3746afc2c8197fffbbf81254ca2db39576400d62ce191cac77cc",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
       ]
     },
     "linux-x64": {
-      "runner": "ubuntu22 20261129.378.1",
-      "toolchain": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, cmake version 3.31.6",
+      "runner": "ubuntu22 20261213.390.1",
+      "toolchain": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0, cmake version 3.31.6",
       "files": [
         {
           "name": "libonnxruntime.so",
@@ -157,16 +157,16 @@
         },
         {
           "name": "libfonnx_ort_session_finalizer.so",
-          "sha256": "139e1911bc9a77142ebb7d0cfc0059a99376aa56a6c4a4f97315ae5e55cf9838",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/linux-x64-libfonnx_ort_session_finalizer.so.gz",
-          "downloadSha256": "4a98126e79aba30ee1dff1bc65491ed7c3b3d2c5dcaa3fcac176e97b5d7d6d15",
+          "sha256": "b8e2beb9b3adc79dfb2c3b3d445ab365174d0d45716af99e5c9df7c3e70dade0",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/linux-x64-libfonnx_ort_session_finalizer.so.gz",
+          "downloadSha256": "4b5afd1fb20f5331e0acb1ef1eb30ebf9b607efc1d3f89a0fb956c212c0ed9f2",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
       ]
     },
     "macos-arm64": {
-      "runner": "macos15 20261130.0572.1",
+      "runner": "macos15 20261215.0602.1",
       "toolchain": "Xcode 16.4, cmake version 4.5.1",
       "minOSVersion": 14,
       "files": [
@@ -182,7 +182,7 @@
         {
           "name": "libfonnx_ort_session_finalizer.dylib",
           "sha256": "49bda0b4191c8f6f1a21ac1fc9359b1c049d29672343454ca7f54ebd6cb42e53",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/macos-arm64-libfonnx_ort_session_finalizer.dylib.gz",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/macos-arm64-libfonnx_ort_session_finalizer.dylib.gz",
           "downloadSha256": "44c20992b90c547c3bcd631c410667b63039030e93d3758de546834aef1e1fd5",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
@@ -190,8 +190,8 @@
       ]
     },
     "windows-arm64": {
-      "runner": "win11-vs2026-arm64 20261127.230.1",
-      "toolchain": "Visual Studio 18.12.1, cmake version 4.5.1",
+      "runner": "win11-vs2026-arm64 20261213.244.1",
+      "toolchain": "Visual Studio 18.13.0, cmake version 4.5.1",
       "files": [
         {
           "name": "onnxruntime.dll",
@@ -203,17 +203,17 @@
         },
         {
           "name": "fonnx_ort_session_finalizer.dll",
-          "sha256": "7f5e1ed476cc0a201f4c2a33ae5e990d621ce1337e3757de51ab4c2265eda1fb",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/windows-arm64-fonnx_ort_session_finalizer.dll.gz",
-          "downloadSha256": "85c78f02f76303bfd804e68efc642a2a90ec58a04c1d5d5d249587dc12a0537f",
+          "sha256": "0d0e203c13da4eafe462f419fb492bbc9aaf90165f3d34b15c55ede9af271f17",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/windows-arm64-fonnx_ort_session_finalizer.dll.gz",
+          "downloadSha256": "bd8ea504f6a7d4f4e2ef47cc7c5fe2dc66924f1e2553a9e7e814b92f1c05a7f7",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
       ]
     },
     "windows-x64": {
-      "runner": "win22 20261129.381.1",
-      "toolchain": "Visual Studio 17.14.45, cmake version 3.31.6",
+      "runner": "win22 20261213.394.1",
+      "toolchain": "Visual Studio 17.14.46, cmake version 3.31.6",
       "files": [
         {
           "name": "onnxruntime.dll",
@@ -225,9 +225,9 @@
         },
         {
           "name": "fonnx_ort_session_finalizer.dll",
-          "sha256": "629d099c1db523c0e5c7f0f381aba50badf71c8b8c3f17b6a59e65e6a5c3d304",
-          "url": "https://github.com/Telosnex/fonnx/releases/download/native-a94df10f37d9519e/windows-x64-fonnx_ort_session_finalizer.dll.gz",
-          "downloadSha256": "c2c51057cc0fa53c4fcb95157132602eb66300b76c7f370e75d64d4f94f63c09",
+          "sha256": "a93cab29d44c54865577a21b0aea1ad25912da723480500d788c48b3f8369d83",
+          "url": "https://github.com/Telosnex/fonnx/releases/download/native-913f1c5fc84df0c9/windows-x64-fonnx_ort_session_finalizer.dll.gz",
+          "downloadSha256": "d99073f6615abdfb54a9340dc342bd2d530616afd3dd861a7c1a1925ba105a11",
           "delivery": "bundle",
           "asset": "onnx/ort_session_finalizer.dart"
         }
