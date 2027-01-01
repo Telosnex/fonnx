@@ -3,18 +3,26 @@
 // wolf_defender_tokenizer.dart has the format).
 //
 // Usage: dart run tool/wolf_defender/convert_tokenizer.dart \
-//   <tokenizer.json> <wolf_defender_edge_tokenizer.bin>
+//   <tokenizer.json> <wolf_defender_edge_v2_2_tokenizer.bin>
 //
 // The tool accepts only the configuration that the Dart tokenizer implements:
 // BPE with byte fallback and fused unknowns, a Metaspace pre-tokenizer that
 // always prepends, a normalizer that replaces " " with "▁", and added tokens
-// that match the original text. Any other configuration fails.
+// that match the original text and can strip the whitespace before them. Any
+// other configuration fails.
+//
+// It also converts the tokenizer.json of DART-Prompt, which differs only in
+// its normalizer and the size of its vocabulary.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:fonnx/models/wolfDefender/src/wolf_defender_tokenizer.dart';
+
+/// The SHA-256 of the normalizer JSON that normalizeDartPrompt implements.
+const _dartPromptNormalizer =
+    '589660e186a72cf2d27a674daa15a13571a3fb0571a7d11318be9210178852d9';
 
 void main(List<String> args) {
   if (args.length != 2) {
@@ -48,13 +56,17 @@ Uint8List convertTokenizerJson(Map<String, Object?> json) {
   require(model['continuing_subword_prefix'] == null, 'subword prefix');
   require(model['end_of_word_suffix'] == null, 'end-of-word suffix');
   require(model['unk_token'] == '<unk>', 'unknown token');
+  final normalizer = jsonEncode(json['normalizer']);
+  final isDartPrompt =
+      '${sha256.convert(utf8.encode(normalizer))}' == _dartPromptNormalizer;
   require(
-    jsonEncode(json['normalizer']) ==
-        jsonEncode({
-          'type': 'Replace',
-          'pattern': {'String': ' '},
-          'content': metaspace,
-        }),
+    isDartPrompt ||
+        normalizer ==
+            jsonEncode({
+              'type': 'Replace',
+              'pattern': {'String': ' '},
+              'content': metaspace,
+            }),
     'normalizer',
   );
   require(
@@ -96,23 +108,28 @@ Uint8List convertTokenizerJson(Map<String, Object?> json) {
   }
 
   final added = <int>[];
+  final stripsBefore = <int>[];
   for (final token in json['added_tokens']! as List<Object?>) {
     final t = token! as Map<String, Object?>;
     require(
       t['normalized'] == false &&
-          t['lstrip'] == false &&
           t['rstrip'] == false &&
           t['single_word'] == false,
       'added token ${t['content']} has options',
     );
     require(vocab[t['content']] == t['id'], 'added token ${t['content']}');
     added.add(t['id']! as int);
+    if (t['lstrip']! as bool) stripsBefore.add(t['id']! as int);
   }
 
   final out = BytesBuilder(copy: false);
   final header = ByteData(8)
     ..setUint32(0, wolfDefenderTokenizerMagic, Endian.little)
-    ..setUint32(4, wolfDefenderTokenizerVersion, Endian.little);
+    ..setUint32(
+      4,
+      isDartPrompt ? dartPromptTokenizerVersion : wolfDefenderTokenizerVersion,
+      Endian.little,
+    );
   out.add(header.buffer.asUint8List());
   void u32(int value) => out.add(
     (ByteData(4)..setUint32(0, value, Endian.little)).buffer.asUint8List(),
@@ -135,6 +152,10 @@ Uint8List convertTokenizerJson(Map<String, Object?> json) {
   }
   u32(added.length);
   for (final id in added) {
+    u32(id);
+  }
+  u32(stripsBefore.length);
+  for (final id in stripsBefore) {
     u32(id);
   }
   return out.takeBytes();

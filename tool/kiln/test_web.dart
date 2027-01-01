@@ -13,6 +13,7 @@ import 'dart:io';
 /// in example/assets/models; a change to this list changes its cache key.
 const _models = [
   'cohereTranscribe',
+  'dartPrompt',
   'futoSwipe',
   'keywordSpotter',
   'magika',
@@ -24,8 +25,8 @@ const _models = [
   'senseVoice',
   'sileroVad',
   'whisper',
-  'wolfDefender/wolf_defender_edge_int8_weights.onnx',
-  'wolfDefender/wolf_defender_edge_tokenizer.bin',
+  'wolfDefender/wolf_defender_edge_v2_2_int8_weights.onnx',
+  'wolfDefender/wolf_defender_edge_v2_2_tokenizer.bin',
 ];
 
 Future<void> main() async {

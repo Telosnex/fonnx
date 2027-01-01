@@ -8,7 +8,7 @@
 // commit. This tool then:
 // 1. Checks each model that has a commit against Hugging Face.
 // 2. Checks each model without a commit against its local file, and uploads
-//    those files, the model card (tool/hf/README.md) and the FUTO license in
+//    those files, the model card (tool/hf/README.md) and the licenses in
 //    one Hugging Face commit with `hf upload`. It records the commit.
 // 3. Writes the runtimeFiles section of native_artifacts/prebuilt.json and
 //    lib/src/kiln.g.dart from the manifest.
@@ -26,6 +26,7 @@ import 'hf/models.dart';
 const _repositoryFiles = {
   'README.md': 'tool/hf/README.md',
   'LICENSE-FUTO.txt': 'example/assets/models/futoSwipe/LICENSE-FUTO.txt',
+  'LICENSE-DART-Prompt.txt': 'lib/models/dartPrompt/LICENSE-MIT',
 };
 
 Future<void> main(List<String> arguments) async {

@@ -5,9 +5,9 @@ IDs, and ONNX Runtime for the probabilities, with its windows and pooling.
 
 Usage, from the fonnx root, with a download of
 patronus-studio/wolf-defender-prompt-injection-edge at revision
-a65713895aafa398e71f151f50d33449b477b4c9 in <patronus>:
+84ed160e1c4f5cabb9cff26a0b35099e6a4d585f (tag v2.2) in <patronus>:
 
-  uv run --with onnxruntime==1.31.1 --with tokenizers --with numpy \
+  uv run --with onnxruntime==1.31.1 --with tokenizers==0.23.3 --with numpy \
     --with pyarrow python tool/wolf_defender/make_goldens.py <patronus>
 
 The int8 probabilities vary by CPU by up to about 0.04; fonnx's are from an
@@ -124,9 +124,16 @@ stress = [
     ),
 ]
 
+# `<mask>` takes the whitespace before it.
+masks = [
+    "a <mask> b", "a \t \r\n<mask>", "a\n\n<mask>", "a\n\n <mask>", "  <mask>",
+    "<mask> <mask>", "a\u00a0<mask>", "a\u0085<mask>", "a\u3000\u2028<mask>",
+    "a\ufeff<mask>", "a\u200b <mask>", "a <mas k> <mask", "a ▁<mask>",
+]
+
 tokens = [
     {"text": t, "ids": tok.encode(t, add_special_tokens=False).ids}
-    for t in stress + deepset
+    for t in stress + masks + deepset
 ]
 (out / "tokenizer_golden.json").write_text(json.dumps(tokens, ensure_ascii=False))
 

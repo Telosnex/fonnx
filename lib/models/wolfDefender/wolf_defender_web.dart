@@ -7,8 +7,10 @@ import 'src/wolf_defender_engine.dart';
 import 'src/wolf_defender_tokenizer.dart';
 import 'wolf_defender.dart';
 
-WolfDefender getWolfDefender(WolfDefenderBundle bundle) =>
-    WolfDefenderWeb(bundle);
+WolfDefender getWolfDefender(
+  WolfDefenderBundle bundle, {
+  WolfDefenderPooling pooling = WolfDefenderPooling.smoothMaximum,
+}) => WolfDefenderWeb(bundle, pooling: pooling);
 
 @JS('window.fonnxWolfDefenderLoad')
 external JSPromise<JSAny?> _loadJs(JSString engineId, JSString path);
@@ -31,7 +33,12 @@ extension type _Response._(JSObject _) implements JSObject {
 /// Wolf Defender on web. The ORT session lives in a Web Worker. The tokenizer
 /// and the pooling run here, in the same Dart code as native.
 class WolfDefenderWeb implements WolfDefender {
-  WolfDefenderWeb(this.bundle);
+  WolfDefenderWeb(
+    this.bundle, {
+    this.pooling = WolfDefenderPooling.smoothMaximum,
+  });
+
+  final WolfDefenderPooling pooling;
 
   @override
   final WolfDefenderBundle bundle;
@@ -67,7 +74,7 @@ class WolfDefenderWeb implements WolfDefender {
       (await response.arrayBuffer().toDart).toDart.asUint8List(),
     );
     await _backend.load(bundle.modelPath);
-    return WolfDefenderEngine(_backend, tokenizer);
+    return WolfDefenderEngine(_backend, tokenizer, pooling: pooling);
   }
 
   /// Runs one classification at a time.

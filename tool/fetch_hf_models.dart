@@ -6,7 +6,7 @@
 // Usage: dart run tool/fetch_hf_models.dart [--exclude <prefix>]... [<path> ...]
 //
 // Each <path> is below example/assets/models: a file, or a directory such as
-// `futoSwipe`. With no <path>, the tool downloads every model (5.7 GB; 2.2 GB without
+// `futoSwipe`. With no <path>, the tool downloads every model (6.0 GB; 2.5 GB without
 // Cohere Transcribe large).
 // `--exclude` skips each file whose path starts with <prefix>, for example
 // `cohereTranscribe/cohere_transcribe_2_large`, as CI does.

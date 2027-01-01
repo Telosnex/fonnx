@@ -1,3 +1,14 @@
+## 1.7.0
+
+- `DartPrompt`: prompt injection detection with DART-Prompt-308M (MIT), on
+  native platforms and web, with the interface and results of `WolfDefender`.
+  The 2 files (319 MB) are runtime downloads. fonnx converted the published
+  int8 file, because its decisions changed between CPUs and on WebAssembly.
+- `WolfDefender` uses Wolf Defender Edge v2.2. The names of its 2 runtime
+  files changed, so apps must download them again. Scores change.
+- The Wolf Defender tokenizer matches Hugging Face `tokenizers` for
+  whitespace before `<mask>` and for U+FEFF.
+
 ## 1.6.0
 
 - `WolfDefender.classify` has an optional `windowSize`, 128 to 2048 tokens.

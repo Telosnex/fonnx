@@ -182,6 +182,31 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
 
+  test('DART-Prompt', () async {
+    final detector = DartPrompt.load(
+      DartPrompt.bundleInDirectory('web_models/dartPrompt'),
+    );
+    final golden =
+        (jsonDecode(utf8.decode(await _bytes('data/dart_prompt/golden.json')))
+                as List)
+            .cast<Map<String, dynamic>>();
+    for (final entry in golden.where((e) => e['probability'] != null)) {
+      final reason = jsonEncode(entry['text']);
+      final result = await detector.classify(entry['text'] as String);
+      expect(result.tokens, (entry['ids'] as List).length, reason: reason);
+      final expected = (entry['probability'] as num).toDouble();
+      // The references are from Apple M4. WebAssembly differs by up to 0.111.
+      expect(
+        result.injectionProbability,
+        closeTo(expected, 0.15),
+        reason: reason,
+      );
+      if ((expected - 0.5).abs() > 0.15) {
+        expect(result.isInjection, expected > 0.5, reason: reason);
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
   test('Silero VAD', () async {
     final golden =
         jsonDecode(

@@ -10,6 +10,15 @@ const wolfDefenderWindowOverlap = 64;
 const _bos = 2;
 const _eos = 1;
 
+/// How the windows of a long text combine.
+enum WolfDefenderPooling {
+  /// [wolfDefenderPool], for Wolf Defender.
+  smoothMaximum,
+
+  /// The highest probability of a window, for DART-Prompt.
+  maximum,
+}
+
 /// Runs the Wolf Defender graph.
 abstract interface class WolfDefenderOnnxBackend {
   /// The two logits, benign and injection, of [ids]: `<bos>`, the tokens of
@@ -21,7 +30,11 @@ abstract interface class WolfDefenderOnnxBackend {
 }
 
 final class WolfDefenderEngine {
-  WolfDefenderEngine(this._backend, this._tokenizer) {
+  WolfDefenderEngine(
+    this._backend,
+    this._tokenizer, {
+    this.pooling = WolfDefenderPooling.smoothMaximum,
+  }) {
     if (_tokenizer.token(_bos) != '<bos>' ||
         _tokenizer.token(_eos) != '<eos>') {
       throw const FormatException('The tokenizer is not the one of the model');
@@ -30,6 +43,7 @@ final class WolfDefenderEngine {
 
   final WolfDefenderOnnxBackend _backend;
   final WolfDefenderTokenizer _tokenizer;
+  final WolfDefenderPooling pooling;
 
   Future<void> close() => _backend.close();
 
@@ -55,7 +69,11 @@ final class WolfDefenderEngine {
       logits.add(values);
     }
     return WolfDefenderResult(
-      injectionProbability: wolfDefenderPool(logits),
+      injectionProbability: switch (pooling) {
+        WolfDefenderPooling.smoothMaximum => wolfDefenderPool(logits),
+        WolfDefenderPooling.maximum =>
+          logits.map((window) => wolfDefenderPool([window])).reduce(math.max),
+      },
       tokens: tokens.length,
       windows: windows.length,
       windowScores: [

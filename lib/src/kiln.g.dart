@@ -127,6 +127,18 @@ const prebuiltRuntimeFiles = <String, RuntimeFile>{
     bytes: 1816684,
     url: 'https://huggingface.co/telosnex/fonnx/resolve/97a20448802e12e3eb469e31d761826322be2917/cohere_transcribe_2_nano_tokenizer.json',
   ),
+  'dart_prompt_308m_int8_weights.onnx': RuntimeFile(
+    name: 'dart_prompt_308m_int8_weights.onnx',
+    sha256: 'f1f5c11bb6deee051821f82af311681426e30b81b67169308993fd831128d84b',
+    bytes: 311931790,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/912fda02c51b4f00f64d0f5f09783383c3d71871/dart_prompt_308m_int8_weights.onnx',
+  ),
+  'dart_prompt_308m_tokenizer.bin': RuntimeFile(
+    name: 'dart_prompt_308m_tokenizer.bin',
+    sha256: '0b4bc5fe455a2bde3ea4998bb7b7803cc53c6a0b713dfb0e6507bfd26630a863',
+    bytes: 7089758,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/912fda02c51b4f00f64d0f5f09783383c3d71871/dart_prompt_308m_tokenizer.bin',
+  ),
   'decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx': RuntimeFile(
     name: 'decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx',
     sha256: 'e40ff43297abe815e8898494c17e71bba2152d9d40fa3eb803f75d0f7533329a',
@@ -487,16 +499,16 @@ const prebuiltRuntimeFiles = <String, RuntimeFile>{
     bytes: 32904992,
     url: 'https://huggingface.co/telosnex/fonnx/resolve/4cd3bbfa3d43d88da1ccdd41ddbf3a03baaf3979/whisper_tiny_encoder.onnx',
   ),
-  'wolf_defender_edge_int8_weights.onnx': RuntimeFile(
-    name: 'wolf_defender_edge_int8_weights.onnx',
-    sha256: 'a27a07ff31c3338a5ebaefe0710597036393b76b0bc709c0a1a34bdfe4c2b013',
-    bytes: 57953433,
-    url: 'https://huggingface.co/telosnex/fonnx/resolve/f430b42b495bc1136c9afe3974615c298859b98b/wolf_defender_edge_int8_weights.onnx',
+  'wolf_defender_edge_v2_2_int8_weights.onnx': RuntimeFile(
+    name: 'wolf_defender_edge_v2_2_int8_weights.onnx',
+    sha256: '94068c581c389ea3f1bbe0231d8e6e135793b2a19f725b54207684962f8fd2a8',
+    bytes: 63756207,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/912fda02c51b4f00f64d0f5f09783383c3d71871/wolf_defender_edge_v2_2_int8_weights.onnx',
   ),
-  'wolf_defender_edge_tokenizer.bin': RuntimeFile(
-    name: 'wolf_defender_edge_tokenizer.bin',
-    sha256: 'c8ad6619877d9ccf6149b6b5c9d3e09c826a74df57efbe18ba23be56ca066aa7',
-    bytes: 3197774,
-    url: 'https://huggingface.co/telosnex/fonnx/resolve/2d909058c2e1cc7c525799e6dfc51c0a953f6fcf/wolf_defender_edge_tokenizer.bin',
+  'wolf_defender_edge_v2_2_tokenizer.bin': RuntimeFile(
+    name: 'wolf_defender_edge_v2_2_tokenizer.bin',
+    sha256: '0929cc332090bce5a4d8eecf229b5206029e0f3e14068a0041f6531e40e95b58',
+    bytes: 3180818,
+    url: 'https://huggingface.co/telosnex/fonnx/resolve/912fda02c51b4f00f64d0f5f09783383c3d71871/wolf_defender_edge_v2_2_tokenizer.bin',
   ),
 };

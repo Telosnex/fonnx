@@ -42,9 +42,9 @@ final class WolfDefenderBundle {
 /// every CPU that fonnx tested. Patronus's other 58 MB file, with dynamic
 /// int8 activations, does not: on x86 and WebAssembly, 94% matched, and it
 /// reversed a reference decision on the ARM CPUs of CI.
-const wolfDefenderModelFileName = 'wolf_defender_edge_int8_weights.onnx';
+const wolfDefenderModelFileName = 'wolf_defender_edge_v2_2_int8_weights.onnx';
 
-const wolfDefenderTokenizerFileName = 'wolf_defender_edge_tokenizer.bin';
+const wolfDefenderTokenizerFileName = 'wolf_defender_edge_v2_2_tokenizer.bin';
 
 /// The default `windowSize` of [WolfDefender.classify].
 const wolfDefenderDefaultWindowSize = 512;

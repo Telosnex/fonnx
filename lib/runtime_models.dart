@@ -57,6 +57,9 @@ const runtimeModelNamesByPath = <String, String>{
       'cohere_transcribe_2_nano_model_io.json',
   'cohereTranscribe/cohere_transcribe_2_nano_tokenizer.json':
       'cohere_transcribe_2_nano_tokenizer.json',
+  'dartPrompt/dart_prompt_308m_int8_weights.onnx':
+      'dart_prompt_308m_int8_weights.onnx',
+  'dartPrompt/dart_prompt_308m_tokenizer.bin': 'dart_prompt_308m_tokenizer.bin',
   'futoSwipe/honorable_sturgeon/model_fp32.onnx':
       'futo_swipe_encoder_honorable_sturgeon.onnx',
   'futoSwipe/hungry_jellyfish/context_lm.onnx':
@@ -129,10 +132,10 @@ const runtimeModelNamesByPath = <String, String>{
   'sileroVad/silero_vad_v6.2.1.onnx': 'silero_vad_v6.2.1.onnx',
   'whisper/whisper_tiny_decoder.onnx': 'whisper_tiny_decoder.onnx',
   'whisper/whisper_tiny_encoder.onnx': 'whisper_tiny_encoder.onnx',
-  'wolfDefender/wolf_defender_edge_int8_weights.onnx':
-      'wolf_defender_edge_int8_weights.onnx',
-  'wolfDefender/wolf_defender_edge_tokenizer.bin':
-      'wolf_defender_edge_tokenizer.bin',
+  'wolfDefender/wolf_defender_edge_v2_2_int8_weights.onnx':
+      'wolf_defender_edge_v2_2_int8_weights.onnx',
+  'wolfDefender/wolf_defender_edge_v2_2_tokenizer.bin':
+      'wolf_defender_edge_v2_2_tokenizer.bin',
 };
 
 /// Maps a runtime-release file name back to its model source path.

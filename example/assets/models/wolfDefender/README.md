@@ -4,21 +4,21 @@ The files are on Hugging Face in
 `dart run tool/fetch_hf_models.dart wolfDefender` downloads them here, and
 `ensureFonnxRuntimeModel` downloads them in an app.
 
-They are Wolf Defender Edge by Patronus,
+They are Wolf Defender Edge v2.2 by Patronus,
 [`patronus-studio/wolf-defender-prompt-injection-edge`](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-edge)
-at revision `a65713895aafa398e71f151f50d33449b477b4c9`, under Apache-2.0
+at revision `84ed160e1c4f5cabb9cff26a0b35099e6a4d585f`, under Apache-2.0
 (`lib/models/wolfDefender/LICENSE-APACHE-2.0`):
 
 | fonnx file | Patronus file | SHA-256 |
 |---|---|---|
-| `wolf_defender_edge_int8_weights.onnx` | `onnx/int8_int4_embeddings_x86_weight_only/model.onnx`, unchanged | `a27a07ff…b013` |
-| `wolf_defender_edge_tokenizer.bin` | `tokenizer.json` (`17e323fc…f0a6`), converted | `c8ad6619…6aa7` |
+| `wolf_defender_edge_v2_2_int8_weights.onnx` | `onnx/int8_int4_embeddings_x86_weight_only/model.onnx`, unchanged | `94068c58…d2a8` |
+| `wolf_defender_edge_v2_2_tokenizer.bin` | `tokenizer.json` (`b3f42c21…ade3`), converted | `0929cc33…5b58` |
 
 To make the tokenizer file:
 
 ```bash
 dart run tool/wolf_defender/convert_tokenizer.dart tokenizer.json \
-  example/assets/models/wolfDefender/wolf_defender_edge_tokenizer.bin
+  example/assets/models/wolfDefender/wolf_defender_edge_v2_2_tokenizer.bin
 ```
 
 ## Runtime
@@ -37,6 +37,9 @@ Because the maximum is per class, a strongly benign window and a strongly
 injected window of the same text can balance near 0.5.
 
 ## Choice of file
+fonnx measured this section on the version before v2.2, at revision
+`a65713895aafa398e71f151f50d33449b477b4c9`.
+
 Patronus publishes fp32 (320 MB), fp16 (160 MB), mixed (130 MB) and two
 58 MB files with int8 weights and an int4 embedding table. One has dynamic
 int8 activations; the other, `x86_weight_only`, float activations. Despite
@@ -55,6 +58,6 @@ After loading, the dynamic file needs about 120 MB and the weight-only file
 about 200 MB.
 
 ## Goldens
-`test/data/wolf_defender/` has Hugging Face `tokenizers` IDs for 157 texts,
+`test/data/wolf_defender/` has Hugging Face `tokenizers` IDs for 170 texts,
 and the probabilities of Patronus's `inference.py` (the weight-only file, and fp32) for 28 texts, from
 `tool/wolf_defender/make_goldens.py`.

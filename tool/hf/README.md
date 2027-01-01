@@ -22,6 +22,8 @@ Each file has the license of its source model.
 |---|---|---|
 | `cohere_transcribe_2_large_*` (10 files) | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) at `c35c5b1691ad18ca00ffca6b172a5c9056cb6091`, 8-bit encoder ONNX export of [whisperian/cohere-transcribe-2.0-onnx](https://huggingface.co/whisperian/cohere-transcribe-2.0-onnx) at `b6d7dae0122f8afea7984b49207af81787e23a73`, renamed by fonnx | Apache-2.0 |
 | `cohere_transcribe_2_nano_*` (10 files) | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) at `1ea4724e9732ff393f54a14063c70fe1641fd6a6`, 4-bit ONNX export of [whisperian/cohere-transcribe-2.0-nano-onnx](https://huggingface.co/whisperian/cohere-transcribe-2.0-nano-onnx) at `d3beeb71aba1920e59e2e3b83ecae8a5501c42bf`, renamed by fonnx | Apache-2.0 |
+| `dart_prompt_308m_int8_weights.onnx` | [Harvard-LocalLegends/DART-Prompt-308M](https://huggingface.co/Harvard-LocalLegends/DART-Prompt-308M) at `9567424164877da2913039fbaa9d3d2565ea0abe`: `onnx/model_quantized.onnx`, converted by fonnx (see below) | MIT (`LICENSE-DART-Prompt.txt`) |
+| `dart_prompt_308m_tokenizer.bin` | `tokenizer.json` of the same revision, converted by fonnx | MIT (`LICENSE-DART-Prompt.txt`) |
 | `decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx`, `encoder-…`, `joiner-…` | [sherpa-onnx keyword spotter](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models), GigaSpeech Zipformer 3M | Apache-2.0 |
 | `fastconformer_ctc_multilingual_int8.onnx` | [NVIDIA stt_multilingual_fastconformer_hybrid_large_pc](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/stt_multilingual_fastconformer_hybrid_large_pc), CTC branch, int8 export of [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) | CC-BY-4.0 |
 | `futo_swipe_*.onnx` | Derived from FUTO Swipe (see below) | FUTO Model Weights License 1.0 |
@@ -39,8 +41,8 @@ Each file has the license of its source model.
 | `sense_voice_small_int8.onnx`, `sense_voice_small_tokens.txt` | [FunAudioLLM/SenseVoiceSmall](https://huggingface.co/FunAudioLLM/SenseVoiceSmall) (Alibaba), int8 export of [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) (2024-07-17) | [FunASR Model License](https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE) |
 | `silero_vad_v6.2.1.onnx` | [Silero VAD v6.2.1](https://github.com/snakers4/silero-vad/releases/tag/v6.2.1) | MIT |
 | `whisper_tiny_decoder.onnx`, `whisper_tiny_encoder.onnx` | [onnx-community/whisper-tiny](https://huggingface.co/onnx-community/whisper-tiny), from [openai/whisper-tiny](https://huggingface.co/openai/whisper-tiny) | MIT |
-| `wolf_defender_edge_int8_weights.onnx` | [patronus-studio/wolf-defender-prompt-injection-edge](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-edge) at `a65713895aafa398e71f151f50d33449b477b4c9`: `onnx/int8_int4_embeddings_x86_weight_only/model.onnx`, unchanged | Apache-2.0 |
-| `wolf_defender_edge_tokenizer.bin` | `tokenizer.json` of the same revision, converted by fonnx | Apache-2.0 |
+| `wolf_defender_edge_v2_2_int8_weights.onnx` | [patronus-studio/wolf-defender-prompt-injection-edge](https://huggingface.co/patronus-studio/wolf-defender-prompt-injection-edge) at `84ed160e1c4f5cabb9cff26a0b35099e6a4d585f` (v2.2): `onnx/int8_int4_embeddings_x86_weight_only/model.onnx`, unchanged | Apache-2.0 |
+| `wolf_defender_edge_v2_2_tokenizer.bin` | `tokenizer.json` of the same revision, converted by fonnx | Apache-2.0 |
 
 ## Other files
 
@@ -49,6 +51,9 @@ Each file has the license of its source model.
 and [onnx-community/whisper-small](https://huggingface.co/onnx-community/whisper-small)
 (MIT). `bpe_decoder.onnx`, `silero_vad.onnx`, `whisper_{tiny,base,small}.onnx`
 and `whisper_v3_turbo_olive.onnx` are files of earlier fonnx versions.
+So are `wolf_defender_edge_int8_weights.onnx` and
+`wolf_defender_edge_tokenizer.bin`, from revision
+`a65713895aafa398e71f151f50d33449b477b4c9` of Wolf Defender Edge (Apache-2.0).
 `wolf_defender_edge_int8_int4.onnx` and `wolf_defender_edge_int8_int4_x86.onnx`
 (the same bytes as `wolf_defender_edge_int8_weights.onnx`) were never in a
 fonnx release.
@@ -70,6 +75,13 @@ with 8-bit (large) or 4-bit (nano) MatMul weights, the frontend tables, the
 prompts and the tokenizer. fonnx wrote the large `model_io.json` from its
 graphs. fonnx restored the packed weights unchanged, gave the files flat names, and
 changed the name of the weights file in each graph to match.
+
+The DART-Prompt files are DART-Prompt-308M by Harvard-LocalLegends, used under
+the MIT license in `LICENSE-DART-Prompt.txt`. fonnx changed the MatMul
+operations of the int8 ONNX file from `MatMulInteger` to `MatMulNBits`, because
+the decisions of the original changed between CPUs and on WebAssembly. The
+int8 weights are unchanged, but scores can differ slightly from the original.
+fonnx converted the tokenizer to a compact binary form.
 
 The Wolf Defender files are Wolf Defender Edge by Patronus, used under
 Apache-2.0. The ONNX files are unchanged. fonnx converted the tokenizer to a

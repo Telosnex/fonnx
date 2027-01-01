@@ -1,12 +1,21 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../dartPrompt/src/dart_prompt_normalizer.dart';
+
 /// The SentencePiece word boundary, U+2581.
 const metaspace = '\u2581';
 
 /// "WDTK", little-endian.
 const wolfDefenderTokenizerMagic = 0x4B544457;
-const wolfDefenderTokenizerVersion = 1;
+
+/// The version that `convert_tokenizer.dart` writes. Version 1, of Wolf
+/// Defender Edge 2.1, has no list of tokens that strip whitespace.
+const wolfDefenderTokenizerVersion = 2;
+
+/// The version of the DART-Prompt file. It has the format of version 2. The
+/// text goes through [normalizeDartPrompt].
+const dartPromptTokenizerVersion = 3;
 
 /// The tokenizer of Wolf Defender Edge: the Gemma-style BPE of its base
 /// model, mmBERT. It gives the same IDs as Hugging Face `tokenizers` for its
@@ -14,7 +23,8 @@ const wolfDefenderTokenizerVersion = 1;
 ///
 /// 1. Added tokens split the text first: the leftmost match, and at one
 ///    position the longest. They match the original text. Examples are
-///    `<bos>`, `\n\n`, `\t\t` and `<b>`.
+///    `<bos>`, `\n\n`, `\t\t` and `<b>`. Some, such as `<mask>` in Wolf
+///    Defender Edge 2.2, also take the whitespace before them.
 /// 2. Each other part: " " becomes "▁", and "▁" is prepended if the part does
 ///    not start with it. The part splits before each "▁".
 /// 3. BPE on each word, by merge rank. A character that is not in the
@@ -24,7 +34,9 @@ const wolfDefenderTokenizerVersion = 1;
 /// The file, little-endian: magic, version, the token count and each token
 /// (UTF-8 byte length as uint16, then the bytes; IDs 0, 1, 2, ...), the merge
 /// count and each merge in rank order (left ID, right ID; uint32), the added
-/// token count and each added token ID (uint32).
+/// token count and each added token ID (uint32), and from version 2 the count
+/// and the IDs of the added tokens that take the whitespace before them
+/// (`lstrip`; uint32).
 /// `tool/wolf_defender/convert_tokenizer.dart` writes it.
 final class WolfDefenderTokenizer {
   WolfDefenderTokenizer._(
@@ -33,11 +45,13 @@ final class WolfDefenderTokenizer {
     this._mergeRanks,
     this._mergeResults,
     this._added,
+    this._stripsBefore,
     this._addedFirstUnits,
     this._addedMaxLength,
     this._byteTokens,
-    this.unkId,
-  );
+    this.unkId, {
+    required this.normalizes,
+  });
 
   factory WolfDefenderTokenizer.fromBytes(Uint8List bytes) {
     final data = ByteData.sublistView(bytes);
@@ -48,10 +62,12 @@ final class WolfDefenderTokenizer {
       return value;
     }
 
-    if (bytes.length < 8 ||
-        u32() != wolfDefenderTokenizerMagic ||
-        u32() != wolfDefenderTokenizerVersion) {
+    if (bytes.length < 8 || u32() != wolfDefenderTokenizerMagic) {
       throw const FormatException('Not a Wolf Defender tokenizer file');
+    }
+    final version = u32();
+    if (version < 1 || version > dartPromptTokenizerVersion) {
+      throw FormatException('Unknown Wolf Defender tokenizer version $version');
     }
     final count = u32();
     if (count > _pairBase) {
@@ -98,6 +114,17 @@ final class WolfDefenderTokenizer {
       firstUnits.add(token.codeUnitAt(0));
       if (token.length > maxLength) maxLength = token.length;
     }
+    final stripsBefore = <int>{};
+    if (version >= 2) {
+      final stripCount = u32();
+      for (var i = 0; i < stripCount; i++) {
+        final id = u32();
+        if (id >= count || added[tokens[id]] != id) {
+          throw FormatException('Token $id is not an added token');
+        }
+        stripsBefore.add(id);
+      }
+    }
     if (offset != bytes.length) {
       throw FormatException('${bytes.length - offset} bytes after the end');
     }
@@ -114,16 +141,18 @@ final class WolfDefenderTokenizer {
       mergeRanks,
       mergeResults,
       added,
+      stripsBefore,
       firstUnits,
       maxLength,
       byteTokens,
       unk,
+      normalizes: version == dartPromptTokenizerVersion,
     );
   }
 
   /// IDs and pairs fit in a key: left × [_pairBase] + right. Arithmetic, not
   /// shifts: on web, shifts truncate to 32 bits.
-  static const _pairBase = 1 << 17;
+  static const _pairBase = 1 << 18;
   static int _pair(int left, int right) => left * _pairBase + right;
 
   /// Heap entries are rank × [_heapBase] + position.
@@ -134,10 +163,16 @@ final class WolfDefenderTokenizer {
   final Map<int, int> _mergeRanks;
   final Int32List _mergeResults;
   final Map<String, int> _added;
+
+  /// The added tokens that take the whitespace before them.
+  final Set<int> _stripsBefore;
   final Set<int> _addedFirstUnits;
   final int _addedMaxLength;
   final Int32List _byteTokens;
   final int unkId;
+
+  /// Whether [normalizeDartPrompt] changes the text between added tokens.
+  final bool normalizes;
   final _cache = <String, List<int>>{};
   static const _cacheLimit = 50000;
 
@@ -162,9 +197,15 @@ final class WolfDefenderTokenizer {
       if (_addedFirstUnits.contains(text.codeUnitAt(i))) {
         final match = _addedAt(text, i);
         if (match != null) {
-          _encodePart(text.substring(start, i), out, start, starts);
+          var end = i;
+          if (_stripsBefore.contains(match.$1)) {
+            while (end > start && _isWhitespace(text.codeUnitAt(end - 1))) {
+              end--;
+            }
+          }
+          _encodePart(text.substring(start, end), out, start, starts);
           out.add(match.$1);
-          starts?.add(i);
+          starts?.add(end);
           i += match.$2;
           start = i;
           continue;
@@ -190,8 +231,10 @@ final class WolfDefenderTokenizer {
 
   /// [part] starts at [offset] in the text.
   void _encodePart(String part, List<int> out, int offset, List<int>? starts) {
-    if (part.isEmpty) return;
-    var normalized = part.replaceAll(' ', metaspace);
+    final clean = normalizes ? normalizeDartPrompt(part) : null;
+    final source = clean?.text ?? part;
+    if (source.isEmpty) return;
+    var normalized = source.replaceAll(' ', metaspace);
     // A prepended metaspace has no character in the text.
     var shift = 0;
     if (!normalized.startsWith(metaspace)) {
@@ -202,7 +245,8 @@ final class WolfDefenderTokenizer {
       final before = out.length;
       _encodeWord(normalized.substring(start, end), out);
       if (starts == null) return;
-      final at = offset + (start - shift < 0 ? 0 : start - shift);
+      final unit = start - shift < 0 ? 0 : start - shift;
+      final at = offset + (clean?.origins[unit] ?? unit);
       for (var k = before; k < out.length; k++) {
         starts.add(at);
       }
@@ -298,16 +342,27 @@ final class WolfDefenderTokenizer {
   }
 }
 
+/// Unicode White_Space, as `\s` in the `tokenizers` library. Dart's `\s` has
+/// U+FEFF and not U+0085.
+bool _isWhitespace(int unit) =>
+    (unit >= 0x09 && unit <= 0x0D) ||
+    (unit >= 0x2000 && unit <= 0x200A) ||
+    const {
+      0x20, 0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, //
+    }.contains(unit);
+
 /// UTF-8 to a string. `utf8.decode` drops a leading byte order mark, but
-/// U+FEFF is a token of its own.
+/// U+FEFF is a token of its own, and DART-Prompt has one of several.
 String _decodeKeepingBom(Uint8List bytes) {
-  if (bytes.length >= 3 &&
-      bytes[0] == 0xEF &&
-      bytes[1] == 0xBB &&
-      bytes[2] == 0xBF) {
-    return '\uFEFF${utf8.decode(Uint8List.sublistView(bytes, 3))}';
+  var marks = 0;
+  while (bytes.length >= marks * 3 + 3 &&
+      bytes[marks * 3] == 0xEF &&
+      bytes[marks * 3 + 1] == 0xBB &&
+      bytes[marks * 3 + 2] == 0xBF) {
+    marks++;
   }
-  return utf8.decode(bytes);
+  final rest = utf8.decode(Uint8List.sublistView(bytes, marks * 3));
+  return marks == 0 ? rest : '${'\uFEFF' * marks}$rest';
 }
 
 final class _MinHeap {

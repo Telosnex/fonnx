@@ -42,9 +42,48 @@ void main() {
     expect(tokens('a\n\nb'), ['▁a', '\n\n', '▁b']);
     expect(tokens('<b>x</b>'), ['<b>', '▁x', '</b>']);
     expect(tokens('\u{F0000}'), ['▁', '<0xF3>', '<0xB0>', '<0x80>', '<0x80>']);
-    expect(tokens('\uFEFFx').first, '▁\uFEFF');
+    expect(tokens('\uFEFFx'), ['▁', '\uFEFF', 'x']);
     // A lone surrogate does not throw: it is U+FFFD's bytes.
     expect(tokenizer.encode('a\uD800b'), isNotEmpty);
+  });
+
+  test('tokenizer: <mask> takes the whitespace before it', () {
+    final starts = <int>[];
+    final ids = tokenizer.encode('a \t<mask> b', starts: starts);
+    expect(ids.map(tokenizer.token), ['▁a', '<mask>', '▁b']);
+    expect(starts, [0, 1, 9]);
+  });
+
+  test('tokenizer: reads version 1, which has no whitespace list', () {
+    Uint8List file(int version, List<int> end) {
+      final out = BytesBuilder();
+      void u32(int value) => out.add(
+        (ByteData(4)..setUint32(0, value, Endian.little)).buffer.asUint8List(),
+      );
+      u32(wolfDefenderTokenizerMagic);
+      u32(version);
+      const tokens = ['<unk>', '▁', 'a', '<mask>'];
+      u32(tokens.length);
+      for (final token in tokens) {
+        final utf = utf8.encode(token);
+        out
+          ..add([utf.length, 0])
+          ..add(utf);
+      }
+      u32(0); // Merges.
+      u32(1); // Added tokens.
+      u32(3);
+      end.forEach(u32);
+      return out.takeBytes();
+    }
+
+    List<int> encode(Uint8List bytes) =>
+        WolfDefenderTokenizer.fromBytes(bytes).encode('a <mask>');
+    expect(encode(file(1, [])), [1, 2, 1, 3]);
+    expect(encode(file(2, [1, 3])), [1, 2, 3]);
+    // Token 2 is not an added token.
+    expect(() => encode(file(2, [1, 2])), throwsFormatException);
+    expect(() => encode(file(4, [0])), throwsFormatException);
   });
 
   test('tokenizer: each ID gets the offset of its word', () {

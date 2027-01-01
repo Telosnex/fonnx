@@ -16,7 +16,10 @@ final class WolfDefenderIsolateManager {
   SendPort? _sendPort;
   Future<void>? _starting;
 
-  Future<void> start(WolfDefenderBundle bundle) async {
+  Future<void> start(
+    WolfDefenderBundle bundle, {
+    WolfDefenderPooling pooling = WolfDefenderPooling.smoothMaximum,
+  }) async {
     if (_sendPort != null) return;
     if (_starting != null) return _starting;
     final completer = Completer<void>();
@@ -34,7 +37,7 @@ final class WolfDefenderIsolateManager {
       }
       _sendPort = first;
       await _request<void>(
-        _InitializeMessage(bundle, fonnxOrtDylibPathOverride),
+        _InitializeMessage(bundle, pooling, fonnxOrtDylibPathOverride),
       );
       completer.complete();
     } catch (error, stackTrace) {
@@ -125,6 +128,7 @@ void _entryPoint(SendPort handshake) {
           engine = WolfDefenderEngine(
             NativeWolfDefenderOnnxBackend(command.bundle.modelPath),
             tokenizer,
+            pooling: command.pooling,
           );
           rawEnvelope.reply.send(null);
         case _ClassifyMessage():
@@ -163,9 +167,10 @@ sealed class _Command {
 }
 
 final class _InitializeMessage extends _Command {
-  const _InitializeMessage(this.bundle, this.ortDylibOverride);
+  const _InitializeMessage(this.bundle, this.pooling, this.ortDylibOverride);
 
   final WolfDefenderBundle bundle;
+  final WolfDefenderPooling pooling;
   final String? ortDylibOverride;
 }
 

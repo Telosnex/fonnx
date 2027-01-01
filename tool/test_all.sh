@@ -7,6 +7,7 @@ cd "$root"
 
 tests=(
   test/deterministic_operation_corpus_test.dart
+  test/models/dart_prompt_test.dart
   test/models/futo_swipe_api_test.dart
   test/models/futo_swipe_converter_test.dart
   test/models/futo_swipe_core_test.dart

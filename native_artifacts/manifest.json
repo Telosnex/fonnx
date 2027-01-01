@@ -154,6 +154,20 @@
       "bytes": 1816684,
       "commit": "6e2be7cb58ef85b15ca7734d2c4259d0f382219c"
     },
+    "example/assets/models/dartPrompt/dart_prompt_308m_int8_weights.onnx": {
+      "path": "example/assets/models/dartPrompt/dart_prompt_308m_int8_weights.onnx",
+      "name": "dart_prompt_308m_int8_weights.onnx",
+      "sha256": "f1f5c11bb6deee051821f82af311681426e30b81b67169308993fd831128d84b",
+      "bytes": 311931790,
+      "commit": "912fda02c51b4f00f64d0f5f09783383c3d71871"
+    },
+    "example/assets/models/dartPrompt/dart_prompt_308m_tokenizer.bin": {
+      "path": "example/assets/models/dartPrompt/dart_prompt_308m_tokenizer.bin",
+      "name": "dart_prompt_308m_tokenizer.bin",
+      "sha256": "0b4bc5fe455a2bde3ea4998bb7b7803cc53c6a0b713dfb0e6507bfd26630a863",
+      "bytes": 7089758,
+      "commit": "912fda02c51b4f00f64d0f5f09783383c3d71871"
+    },
     "example/assets/models/futoSwipe/honorable_sturgeon/model_fp32.onnx": {
       "path": "example/assets/models/futoSwipe/honorable_sturgeon/model_fp32.onnx",
       "name": "futo_swipe_encoder_honorable_sturgeon.onnx",
@@ -574,19 +588,19 @@
       "bytes": 32904992,
       "commit": "4cd3bbfa3d43d88da1ccdd41ddbf3a03baaf3979"
     },
-    "example/assets/models/wolfDefender/wolf_defender_edge_int8_weights.onnx": {
-      "path": "example/assets/models/wolfDefender/wolf_defender_edge_int8_weights.onnx",
-      "name": "wolf_defender_edge_int8_weights.onnx",
-      "sha256": "a27a07ff31c3338a5ebaefe0710597036393b76b0bc709c0a1a34bdfe4c2b013",
-      "bytes": 57953433,
-      "commit": "f430b42b495bc1136c9afe3974615c298859b98b"
+    "example/assets/models/wolfDefender/wolf_defender_edge_v2_2_int8_weights.onnx": {
+      "path": "example/assets/models/wolfDefender/wolf_defender_edge_v2_2_int8_weights.onnx",
+      "name": "wolf_defender_edge_v2_2_int8_weights.onnx",
+      "sha256": "94068c581c389ea3f1bbe0231d8e6e135793b2a19f725b54207684962f8fd2a8",
+      "bytes": 63756207,
+      "commit": "912fda02c51b4f00f64d0f5f09783383c3d71871"
     },
-    "example/assets/models/wolfDefender/wolf_defender_edge_tokenizer.bin": {
-      "path": "example/assets/models/wolfDefender/wolf_defender_edge_tokenizer.bin",
-      "name": "wolf_defender_edge_tokenizer.bin",
-      "sha256": "c8ad6619877d9ccf6149b6b5c9d3e09c826a74df57efbe18ba23be56ca066aa7",
-      "bytes": 3197774,
-      "commit": "2d909058c2e1cc7c525799e6dfc51c0a953f6fcf"
+    "example/assets/models/wolfDefender/wolf_defender_edge_v2_2_tokenizer.bin": {
+      "path": "example/assets/models/wolfDefender/wolf_defender_edge_v2_2_tokenizer.bin",
+      "name": "wolf_defender_edge_v2_2_tokenizer.bin",
+      "sha256": "0929cc332090bce5a4d8eecf229b5206029e0f3e14068a0041f6531e40e95b58",
+      "bytes": 3180818,
+      "commit": "912fda02c51b4f00f64d0f5f09783383c3d71871"
     },
     "test/models/identity.onnx": {
       "path": "test/models/identity.onnx",

@@ -19,6 +19,7 @@ example/assets/models/**/*.onnx
 example/assets/models/senseVoice/*.txt
 example/assets/models/cohereTranscribe/cohere_transcribe_*
 example/assets/models/wolfDefender/*.bin
+example/assets/models/dartPrompt/*.bin
 
 # dsstore
 .DS_Store
